@@ -1,0 +1,230 @@
+{
+  "email": "armeniancommunityofcentralohio@gmail.com",
+  "facebook": "https://www.facebook.com/ArmeniansOfColumbus/",
+  "subscribe": "https://facebook.us19.list-manage.com/subscribe?u=584114499d67d4315e4707024&id=4d2fadf097",
+  "registry": "https://docs.google.com/forms/d/e/1FAIpQLSeubmdFuTMZYCvBn78lkwUP9BQeW-_b67FrfP19MSMo-FYemQ/viewform",
+  "donately": "https://pages.donately.com/armenianchurchofcolumbus/campaign/raising-money-for-armenian-church-of-columbus/donate",
+  "diocese": "https://armenianchurch.us/",
+  "diocesan_parishes": "https://armenianchurch.us/diocesan-parishes/",
+  "liturgy": "https://armenianchurch.us/liturgy/",
+  "parish_archive": "https://stgregoryofnarek.org/category/columbus-mission-parish/",
+  "directions": "https://www.google.com/maps/search/?api=1&query=St.+James+Episcopal+Church%2C+3400+Calumet+St%2C+Columbus%2C+OH+43214",
+  "events": [
+    {
+      "id": "december-badarak-2026",
+      "title": "December Divine Liturgy (Badarak)",
+      "date": "2026-12-19",
+      "time": "",
+      "venue": "St. James Episcopal Church",
+      "description": "Join us for Badarak at St. James in Clintonville. The service has moved from December 12 to December 19. The start time will be announced.",
+      "source": "https://www.google.com/maps/search/?api=1&query=St.+James+Episcopal+Church%2C+3400+Calumet+St%2C+Columbus%2C+OH+43214",
+      "updated_utc": "20261122T160000Z",
+      "source_label": "Get directions",
+      "calendar_uid": "santa-december-2026",
+      "sequence": 1
+    }
+  ],
+  "stories": [
+    {
+      "slug": "giving-thanks-for-der-hratch",
+      "title": "Giving Thanks for Der Hratch",
+      "category": "Parish life",
+      "date": "2026-11-21",
+      "summary": "At our Thanksgiving dinner, we give thanks for nearly fifteen years of Fr. Hratch Sargsyan’s service to the Columbus Mission Parish.",
+      "paragraphs": [
+        "After the Divine Liturgy on Saturday, families gathered at St. James for Thanksgiving dinner. Fr. Hratch Sargsyan stood at the center of the long serving table, surrounded by children and adults. For nearly fifteen years, he has made the drive from Cleveland to Columbus, month after month, through rain and snow.",
+        "The photographs show several generations of our parish together in one room. Fr. Hratch helped us organize regular church services and a church school where our children can learn alongside one another. Through his teaching, we have come to understand the traditions of the Armenian Church more fully and grown in our faith in Christ.",
+        "Der Hratch, you have brought Armenians of many backgrounds together here in Central Ohio. You have shared in our joys and stood beside us in sorrow. This Thanksgiving, we thank God for you and for the stronger parish we have become through your care. May God bless you and your beautiful family."
+      ],
+      "thumbnail": "photo-previews/thanksgiving-2026-1.webp",
+      "gallery": [
+        {
+          "image": "thanksgiving-2026-1.webp",
+          "alt": "Fr. Hratch addresses families gathered around the serving table.",
+          "caption": "Fr. Hratch Sargsyan at the center of the Thanksgiving table.",
+          "width": 1536,
+          "height": 1152,
+          "credit": "Vahagn Zakaryan"
+        },
+        {
+          "image": "thanksgiving-2026-2.webp",
+          "alt": "Several generations stand together around tables in the parish hall.",
+          "caption": "Families gather for dinner in the parish hall.",
+          "width": 1536,
+          "height": 1152,
+          "credit": "Vahagn Zakaryan"
+        },
+        {
+          "image": "thanksgiving-2026-3.webp",
+          "alt": "Children wait beside trays of food at the Thanksgiving buffet.",
+          "caption": "Children beside the buffet.",
+          "width": 1152,
+          "height": 1536,
+          "credit": "Vahagn Zakaryan"
+        },
+        {
+          "image": "thanksgiving-2026-4.webp",
+          "alt": "Three women pose together during Thanksgiving dinner.",
+          "caption": "A moment together in the parish hall.",
+          "width": 1152,
+          "height": 1536,
+          "credit": "Vahagn Zakaryan"
+        },
+        {
+          "image": "thanksgiving-2026-5.webp",
+          "alt": "Children in colorful animal masks wave at the camera.",
+          "caption": "Children in their animal masks.",
+          "width": 1152,
+          "height": 1536,
+          "credit": "Vahagn Zakaryan"
+        }
+      ],
+      "image": "thanksgiving-2026-1.webp",
+      "alt": "Fr. Hratch addresses families gathered around the serving table.",
+      "caption": "Fr. Hratch Sargsyan at the center of the Thanksgiving table.",
+      "width": 1536,
+      "height": 1152
+    },
+    {
+      "slug": "blessing-the-grapes-at-highbanks",
+      "title": "Blessing the grapes at Highbanks",
+      "date": "2026-08-08",
+      "category": "Tradition",
+      "image": "highbanks-grapes.webp",
+      "alt": "Fr. Hratch prays beside a tray of grapes at Highbanks Metro Park.",
+      "caption": "Fr. Hratch at the Blessing of the Grapes, Highbanks Metro Park, August 2026.",
+      "summary": "Outdoor prayer, Armenian barbecue, and a shared table at the annual parish picnic.",
+      "paragraphs": [
+        "On August 8, families gathered at Highbanks Metro Park for one of the parish’s summer traditions. The picnic opened with prayer and the Blessing of the Grapes before everyone sat down to eat.",
+        "Tigran Safaryan, Harut Koulian, and Vahagn Zakaryan arrived early to secure the pavilion and start the grills. Families brought dishes to go with the khorovadz, Armenian barbecue. The parish photo album preserves the afternoon around the pavilion."
+      ],
+      "source": "https://mailchi.mp/dd6297888e96/armenian-christmas-celebration-with-the-new-primate-17664180",
+      "source_label": "Read the parish newsletter",
+      "album": "https://gregory-of-narek.smugmug.com/Columbus-Picnic-2026",
+      "thumbnail": "grapes-card.webp"
+    },
+    {
+      "slug": "a-blessing-for-mothers",
+      "title": "A blessing for our mothers",
+      "date": "2026-05-16",
+      "category": "Parish life",
+      "image": "mothers-flowers.webp",
+      "alt": "Women of the parish holding flowers in front of the altar at St. James.",
+      "caption": "Mothers of the parish at St. James after the May blessing.",
+      "summary": "After Badarak at St. James, the parish thanked its mothers with prayers and flowers.",
+      "paragraphs": [
+        "The Armenian community gathered at St. James on Saturday, May 16, for Badarak and a Mother’s Day celebration. At the end of the liturgy, the mothers of the parish received a special blessing.",
+        "Families gave flowers to the mothers who had gathered. In front of the altar, women from several generations stood together for the photograph that the parish shared afterward."
+      ],
+      "source": "https://stgregoryofnarek.org/2026/05/23/badarak-and-mothers-day-celebration-in-the-armenian-community-of-columbus/",
+      "source_label": "Read the report from St. Gregory of Narek",
+      "album": "",
+      "thumbnail": "mothers-card.webp"
+    },
+    {
+      "slug": "armfolk-comes-to-columbus",
+      "title": "ArmFolk comes to Columbus",
+      "date": "2026-05-14",
+      "category": "Arts & culture",
+      "image": "armfolk-performance.webp",
+      "alt": "ArmFolk dancers in turquoise dresses perform on the terrace at Armenian Estates.",
+      "caption": "ArmFolk on the terrace at Armenian Estates, May 14, 2026.",
+      "summary": "Young artists visiting from Armenia brought folk music and dance to Armenian Estates.",
+      "paragraphs": [
+        "On May 14, the ArmFolk ensemble made a Columbus stop on its U.S. cultural exchange tour. The young performers brought Armenian songs and folk dances to Armenian Estates for an evening with local families.",
+        "The International Arts Fund and Armenian Estates presented the program. Tigran Safaryan, Steve Atikian, and their families welcomed the performers and guests. The parish shared an album from the concert for those who could not attend."
+      ],
+      "source": "https://us19.campaign-archive.com/?u=584114499d67d4315e4707024&id=393e77aad3",
+      "source_label": "Read the parish newsletter",
+      "album": "https://gregory-of-narek.smugmug.com/ArmFolk-Group-in-Columbus",
+      "thumbnail": "armfolk-card.webp"
+    },
+    {
+      "slug": "easter-at-st-james",
+      "title": "Easter at St. James",
+      "date": "2026-04-11",
+      "category": "Worship",
+      "image": "worship-nave.webp",
+      "alt": "Parishioners stand in the pews facing the altar at St. James.",
+      "caption": "The congregation at St. James. From the parish photo collection.",
+      "summary": "An Easter liturgy, an egg hunt, and a guest from the Fund for Armenian Relief.",
+      "paragraphs": [
+        "Families celebrated the Resurrection on April 11 with the Divine Liturgy at St. James, followed by a potluck dinner. Dr. Luiza Balabanyan led the children’s church school, and Tamara Koulian organized an Easter egg hunt.",
+        "Sarah Stites, a guest from the Fund for Armenian Relief, introduced the community to AYO’s work in Armenia. The church’s Easter album records the worship and the afternoon the families spent together."
+      ],
+      "source": "https://stgregoryofnarek.org/2026/04/22/easter-celebration-in-columbus-mission-parish/",
+      "source_label": "Read the report from St. Gregory of Narek",
+      "album": "https://gregory-of-narek.smugmug.com/Easter-in-Columbus-2026",
+      "thumbnail": "worship-nave.webp"
+    },
+    {
+      "slug": "tigran-the-great-at-ohio-state",
+      "title": "Tigran the Great on screen at Ohio State",
+      "date": "2025-12-19",
+      "category": "Armenian culture",
+      "summary": "Families gathered at the Fawcett Center for a documentary about the Armenian king and a conversation with its lead actor, Aleksander Khachatryan.",
+      "gallery": [
+        {
+          "image": "tigran-screening-2025-1.webp",
+          "alt": "A speaker stands at the lectern beside a priest in front of the red theater curtain.",
+          "caption": "Welcoming remarks at the Fawcett Center.",
+          "width": 1152,
+          "height": 1536,
+          "credit": "Vahagn Zakaryan"
+        },
+        {
+          "image": "tigran-screening-2025-2.webp",
+          "alt": "Adults and children sit in rows of theater seats facing the stage.",
+          "caption": "The audience at Ohio State’s Fawcett Center Theater.",
+          "width": 1536,
+          "height": 1152,
+          "credit": "Vahagn Zakaryan"
+        },
+        {
+          "image": "tigran-screening-2025-3.webp",
+          "alt": "Guests in winter coats gather in small groups in the brick-lined lobby.",
+          "caption": "Conversation in the lobby after the screening.",
+          "width": 1536,
+          "height": 1152,
+          "credit": "Vahagn Zakaryan"
+        },
+        {
+          "image": "tigran-screening-2025-4.webp",
+          "alt": "Two guests clasp hands as others converse nearby.",
+          "caption": "A greeting in the lobby.",
+          "width": 1152,
+          "height": 1536,
+          "credit": "Vahagn Zakaryan"
+        },
+        {
+          "image": "tigran-screening-2025-5.webp",
+          "alt": "Three guests pose together beside the refreshments table.",
+          "caption": "A photograph together at the reception.",
+          "width": 1152,
+          "height": 1536,
+          "credit": "Vahagn Zakaryan"
+        },
+        {
+          "image": "tigran-screening-2025-6.webp",
+          "alt": "Six guests stand shoulder to shoulder for a group photograph.",
+          "caption": "Community members at the Fawcett Center.",
+          "width": 1536,
+          "height": 1152,
+          "credit": "Vahagn Zakaryan"
+        }
+      ],
+      "thumbnail": "photo-previews/tigran-screening-2025-2.webp",
+      "paragraphs": [
+        "On Friday evening, December 19, Armenian families and friends gathered at The Ohio State University’s Fawcett Center Theater to see “Tigran the Great: Between East and West.” Fr. Hratch Sargsyan joined community members for the screening. The hour-long documentary traces the reign of the Armenian king who extended his empire to the Mediterranean.",
+        "Among the guests in Columbus were Ani Simonian, head of Armenians Unified, and Aleksander Khachatryan, the film’s lead actor. After the screening, audience members had the chance to ask Khachatryan about the film and the history it depicts. The conversation continued over light refreshments in the lobby.",
+        "Our thanks go to Dr. Hagop Mekhjian and Tigran Safaryan for leading the effort to bring the screening to Columbus, and to Harut Koulian and Dr. Vahagn Zakaryan for helping organize the evening."
+      ],
+      "image": "tigran-screening-2025-1.webp",
+      "alt": "A speaker stands at the lectern beside a priest in front of the red theater curtain.",
+      "caption": "Welcoming remarks at the Fawcett Center.",
+      "width": 1152,
+      "height": 1536
+    }
+  ],
+  "archive": "https://us19.campaign-archive.com/home/?u=584114499d67d4315e4707024&id=4d2fadf097"
+}
