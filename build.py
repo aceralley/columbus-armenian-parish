@@ -126,6 +126,15 @@ def page(path, title, description, active, body, home=False, share='worship-nave
                                     'addressRegion':'OH','postalCode':'43214','addressCountry':'US'}}}
         ])
     structured = json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False).replace('<',r'\u003c')
+    def linked_image(match):
+        tag = match['image']
+        asset = re.search(r'src="([^"]+)"', tag)[1]
+        alt = re.search(r'alt="([^"]*)"', tag)[1]
+        return f'{match["parent"]}<a data-photo href="{asset}" aria-label="Enlarge photo. {alt}">{tag}</a>'
+
+    body = re.sub(r'(?P<parent><figure[^>]*>|<div class="hero-photo">|<div class="wrap history-feature">)(?P<image><img [^>]+>)', linked_image, body)
+    if 'data-photo' in body:
+        body += PHOTO_VIEWER
     markup = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(headtitle)}</title><meta name="description" content="{meta}"><meta name="theme-color" content="#4c252e">
@@ -169,14 +178,42 @@ def calendar(detail=False):
     items = upcoming
     return '<section id="gatherings" class="eventband" aria-label="Upcoming gatherings"><div class="wrap">'+''.join(event_panel(e,detail) for e in items)+f'<div class="event-fallback"{" hidden" if items else ""}>{fallback}</div></div></section>'
 
+def credit_line(photo):
+    if photo.get('courtesy'):
+        return 'Photo courtesy of ' + photo['courtesy'] + '.'
+    if photo.get('credit'):
+        return 'Photograph © ' + photo['credit'] + '.'
+    return ''
+
+def cover_photo(story, css):
+    thumb = story.get('thumbnail', story['image'])
+    photo = next((p for p in story.get('gallery', []) if p['image'] == Path(thumb).name), story)
+    alt = escape(photo['alt'], quote=True)
+    caption = escape(photo['caption'], quote=True)
+    credit = escape(credit_line(photo), quote=True)
+    return (f'<a class="{css}" data-photo href="/assets/{photo["image"]}" aria-label="Enlarge photo. {alt}" '
+            f'data-caption="{caption}" data-credit="{credit}"><img src="/assets/{thumb}" alt="{alt}" loading="lazy"></a>')
+
 def card(story, heading='h3'):
     u='/journal/'+story['slug']+'/'
-    return f'<article class="story-card"><a class="story-link" href="{u}"><div class="story-image"><img alt="" src="/assets/{story.get("thumbnail", story["image"])}" width="600" height="400" loading="lazy"></div><div class="story-meta"><span>{escape(story["category"])}</span><i aria-hidden="true"></i><time datetime="{story["date"]}">{display_date(story["date"])}</time></div><{heading}>{escape(story["title"])}</{heading}></a><p>{escape(story["summary"])}</p></article>'
+    return f'<article class="story-card">{cover_photo(story, "story-image")}<a class="story-link" href="{u}"><div class="story-meta"><span>{escape(story["category"])}</span><i aria-hidden="true"></i><time datetime="{story["date"]}">{display_date(story["date"])}</time></div><{heading}>{escape(story["title"])}</{heading}></a><p>{escape(story["summary"])}</p></article>'
 
 def intro(kicker,title,desc):
     return f'<section class="intro"><div class="wrap"><p class="label"><span class="dash"></span>{kicker}</p><h1>{title}</h1><p class="lead">{desc}</p></div></section>'
 
 photo_notice = '<p class="photo-permissions">Photo reuse requires <a href="/privacy/#photo-permissions">written permission</a>, except where permitted by law. Sharing a link to this page is welcome.</p>'
+
+PHOTO_VIEWER = """
+<dialog class="photo-viewer" aria-label="Photo viewer">
+  <div class="viewer-top"><span class="viewer-count" aria-live="polite" aria-atomic="true"></span>
+    <button type="button" class="viewer-close" autofocus>Close <span aria-hidden="true">×</span></button></div>
+  <div class="viewer-stage">
+    <button type="button" class="photo-step previous" aria-label="Previous photo">‹</button>
+    <img class="viewer-image" alt="">
+    <button type="button" class="photo-step next" aria-label="Next photo">›</button>
+  </div>
+  <div class="viewer-text" aria-live="polite" aria-atomic="true"></div>
+</dialog><script src="/photos/album.js" defer></script>"""
 
 def photo_album():
     photos = list(PHOTOS)
@@ -194,12 +231,12 @@ def photo_album():
         title = escape(photo['title'])
         alt = escape(photo['alt'], quote=True)
         credit = ''
-        if photo.get('credit'):
-            credit = f'<small class="photo-credit">Photograph © {escape(photo["credit"])}.</small>'
+        if credit_line(photo):
+            credit = f'<small class="photo-credit">{escape(credit_line(photo))}</small>'
         years.setdefault(year, photo['image'])
         loading = 'eager' if not figures else 'lazy'
         figures.append(f'''<figure class="album-photo" id="{photo['image']}">
-          <a class="photo-open" href="{source}" aria-label="View full size. {alt}">
+          <a class="photo-open" data-photo href="{source}" aria-label="View full size. {alt}">
             <img src="{preview}" width="{photo['width']}" height="{photo['height']}" alt="{alt}" loading="{loading}">
           </a>
           <figcaption>
@@ -212,7 +249,7 @@ def photo_album():
         year = story['date'][:4]
         anchor = story['slug']
         years.setdefault(year, anchor)
-        figures.append(f'<figure class="album-photo" id="{anchor}"><a href="/journal/{anchor}/#photographs"><img src="/assets/{story["thumbnail"]}" alt="{escape(story["alt"], quote=True)}" loading="lazy"></a><figcaption><time datetime="{story["date"]}">{display_date(story["date"])}</time><h2>{escape(story["title"])}</h2>{a("/journal/"+anchor+"/#photographs", "View all "+str(len(story["gallery"]))+" photographs", "text-link")}</figcaption></figure>')
+        figures.append(f'<figure class="album-photo" id="{anchor}">{cover_photo(story, "photo-open")}<figcaption><time datetime="{story["date"]}">{display_date(story["date"])}</time><h2>{escape(story["title"])}</h2>{a("/journal/"+anchor+"/#photographs", "View all "+str(len(story["gallery"]))+" photographs", "text-link")}</figcaption></figure>')
     jumps = ''.join(a('#' + anchor, year) for year, anchor in years.items())
     return (
         intro('Armenian Church of Columbus', 'Parish photo album',
@@ -225,20 +262,7 @@ def photo_album():
             {a(mail('A photograph or memory for the parish album'), 'Share a photograph or a memory', 'text-link', 'mail')}
           </section>
         </div>
-        <dialog class="photo-viewer" aria-labelledby="viewer-title">
-          <div class="viewer-inner">
-            <form method="dialog" class="viewer-top"><button class="btn outline" autofocus>Close</button></form>
-            <div class="viewer-frame"></div>
-            <div class="viewer-text" aria-live="polite">
-              <time></time><h2 id="viewer-title"></h2><p></p><small class="photo-credit"></small>
-            </div>
-            {photo_notice}<div class="viewer-controls">
-              <button type="button" class="btn outline" data-step="-1">Previous photo</button>
-              <button type="button" class="btn outline" data-step="1">Next photo</button>
-            </div>
-          </div>
-        </dialog>
-        <script src="/photos/album.js" defer></script>'''
+'''
     )
 
 def faq(q,body):
@@ -252,8 +276,8 @@ def article(s):
             asset = '/assets/' + photo['image']
             alt = escape(photo['alt'], quote=True)
             loading = 'eager' if number == 1 else 'lazy'
-            credit = f'<small class="photo-credit">Photograph © {escape(photo["credit"])}.</small>' if photo.get('credit') else ''
-            figures.append(f'<figure id="photo-{number}"><a href="{asset}" aria-label="Enlarge photo {number}. {alt}"><img src="{asset}" srcset="/assets/photo-previews/{photo["image"]} {min(720, round(800 * photo["width"] / photo["height"]))}w, {asset} {photo["width"]}w" sizes="(max-width: 880px) 95vw, 848px" alt="{alt}" width="{photo["width"]}" height="{photo["height"]}" loading="{loading}"></a><figcaption>{escape(photo["caption"])}{credit}</figcaption></figure>')
+            credit = f'<small class="photo-credit">{escape(credit_line(photo))}</small>' if credit_line(photo) else ''
+            figures.append(f'<figure id="photo-{number}"><a data-photo href="{asset}" aria-label="Enlarge photo {number}. {alt}"><img src="{asset}" srcset="/assets/photo-previews/{photo["image"]} {min(720, round(800 * photo["width"] / photo["height"]))}w, {asset} {photo["width"]}w" sizes="(max-width: 880px) 95vw, 848px" alt="{alt}" width="{photo["width"]}" height="{photo["height"]}" loading="{loading}"></a><figcaption>{escape(photo["caption"])}{credit}</figcaption></figure>')
             links.append(f'<a href="#photo-{number}" aria-label="Show photo {number}">{number}</a>')
         gallery = f'<section id="photographs" class="event-gallery" aria-label="Event photographs"><div class="event-strip" tabindex="0" aria-label="Scrollable photographs">{"".join(figures)}</div><nav aria-label="Choose a photograph"><span>Photos</span>{"".join(links)}</nav>{photo_notice}</section>'
         paragraphs = ''.join('<p>' + escape(p) + '</p>' for p in s['paragraphs'])
@@ -323,8 +347,8 @@ privacy += f'''<section class="wrap reading-sec policy">
 <p>The parish provides this website for community information. Schedules, venues, and historical accounts may change as information becomes available. Please check the latest event announcement before traveling and let the council know of any error.</p>
 <p>The parish provides the site as available, without a warranty of uninterrupted access or accuracy. To the extent permitted by law, the parish disclaims liability for indirect or consequential losses arising from use of the website or reliance on third-party content. These terms preserve rights and liabilities that applicable law does not allow anyone to waive.</p>
 <h2>Photo credits</h2>
-<p>The community photographs contributed by Vahagn Zakaryan are © Vahagn Zakaryan and appear with his permission. These include the parish photo album, the Thanksgiving gathering, and the Tigran the Great screening. Photographs obtained from parish newsletters and other sources remain the property of their respective copyright owners. Publication on this website does not transfer copyright to the parish.</p>
-<p>Updated November 22, 2026.</p></section>'''
+<p>Vahagn Zakaryan contributed photographs of parish life, the Thanksgiving gathering, and the Tigran the Great screening. A “courtesy of” credit identifies the person who supplied a photograph. Individual captions identify the photographer when known. Photographs obtained from parish newsletters and other sources remain the property of their respective copyright owners. Publication on this website does not transfer copyright to the parish.</p>
+<p>Updated November 26, 2026.</p></section>'''
 page('privacy', 'Privacy, photo permissions & terms of use', 'Parish privacy practices, written permission for photo and content reuse, removal requests, credits, and website terms.', '', privacy)
 
 

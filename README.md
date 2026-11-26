@@ -13,3 +13,5 @@ Run `python3 build.py` and commit the changed source and generated pages togethe
 In GitHub, open Settings → Pages and choose **Deploy from a branch**, branch **main**, folder **/docs**. A push to main publishes the contents of that folder. The public pages use relative navigation and asset paths so they can be checked on the GitHub Pages project address before connecting columbus.am.
 
 Newsletter subscriptions, donations, and household registration use their existing external services. The repository contains public website material. See the website’s Privacy, photo permissions & terms page for rights and reuse information.
+
+For every parish website update, publish the same change to the hosted Sites version and to this repository. Commit both the source and the rebuilt Pages files, preserve the custom domain in `docs/CNAME`, and verify both publications. Use the `courtesy` field for a photo contributor when the photographer is unknown. Identify confirmed people in the photo caption.
