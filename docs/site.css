@@ -172,3 +172,65 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   .gallery-ready nav { gap: 0; }
   .gallery-ready nav span { flex-basis: 100%; }
 }
+
+.community-history {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 46rem);
+  justify-content: center;
+  align-items: start;
+  gap: clamp(2rem, 6vw, 7rem);
+  padding-block: clamp(2.5rem, 5vw, 5rem);
+}
+.history-contents {
+  border-top: 2px solid var(--wine);
+  padding-top: 1rem;
+}
+.history-contents h2, .history-sources h3 {
+  font: 600 1rem/1.4 var(--sans);
+  color: var(--wine);
+}
+.history-contents ul, .history-sources ul {
+  list-style: none;
+  padding: 0;
+  margin: .45rem 0 0;
+}
+.history-contents a, .history-sources a {
+  display: inline-block;
+  padding-block: .28rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-color: var(--line);
+}
+.history-contents a:hover, .history-sources a:hover {
+  color: var(--brick);
+  text-decoration-color: currentColor;
+}
+.history-narrative > section + section, .history-invitation {
+  margin-top: clamp(2.2rem, 4vw, 3.5rem);
+  padding-top: clamp(2rem, 4vw, 3.25rem);
+  border-top: 1px solid var(--line);
+}
+.history-narrative h2 { font-size: clamp(2rem, 3vw, 3rem); line-height: 1.14; }
+.history-narrative p { margin: 1rem 0 0; font-size: 1.125rem; line-height: 1.75; }
+.history-sources { margin-top: 1.25rem; padding-left: 1rem; border-left: 2px solid var(--line); }
+.history-sources a { color: var(--brick); }
+.history-illustration {
+  display: grid;
+  grid-template-columns: minmax(9rem, 16rem) minmax(0, 16rem);
+  align-items: end;
+  gap: 1.25rem;
+  margin: 1.75rem 0;
+}
+.history-illustration img { width: 100%; height: auto; }
+.history-illustration figcaption { font-size: .95rem; }
+.history-invitation .actions { margin-top: 1rem; }
+@media (max-width: 850px) {
+  .community-history { grid-template-columns: minmax(0, 46rem); gap: 2rem; }
+  .history-contents ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; }
+}
+@media (max-width: 520px) {
+  .history-contents ul, .history-illustration { grid-template-columns: 1fr; }
+  .history-illustration { max-width: 19rem; gap: .3rem; }
+}
