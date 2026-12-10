@@ -20,7 +20,6 @@ ORIGIN = os.environ.get('PUBLIC_SITE_ORIGIN', SITE['canonical_origin']).rstrip('
 origin_parts = urlsplit(ORIGIN)
 if origin_parts.scheme != 'https' or not origin_parts.netloc or origin_parts.path or origin_parts.query or origin_parts.fragment:
     raise ValueError('The canonical origin must be an HTTPS origin without a path, query, or fragment.')
-INDEXABLE = os.environ.get('SITE_INDEXABLE', str(int(SITE['indexable']))) == '1'
 PAGE_URLS = []
 EVENTS = sorted(DATA['events'], key=lambda event: event['date'])
 STORIES = sorted(DATA['stories'], key=lambda story: story['date'], reverse=True)
@@ -90,14 +89,15 @@ def portable_page_links(markup, path):
     return re.sub(r'\bsrcset="([^"]+)"', asset_candidates, markup)
 
 
-def page(path, title, description, active, body, home=False, share='worship-nave.webp', noindex=False):
+def page(path, title, description, active, body, home=False, share='worship-nave.webp', error_page=False):
     headtitle = f'{PARISH} · Central Ohio' if home else f'{title} · {PARISH}'
     meta = escape(description,quote=True)
     url = ORIGIN + '/' + (path.strip('/') + '/' if path else '')
-    if not noindex:
+    discovery = ''
+    if not error_page:
         PAGE_URLS.append(url)
-    robots = 'index,follow' if INDEXABLE and not noindex else 'noindex,follow'
-    canonical = f'<link rel="canonical" href="{escape(url,quote=True)}">' if not noindex else ''
+        discovery = ('<meta name="robots" content="index,follow">'
+                     f'<link rel="canonical" href="{escape(url, quote=True)}">')
     parish_id, website_id = ORIGIN + '/#parish', ORIGIN + '/#website'
     image_url = ORIGIN + '/assets/' + share
     image_size = IMAGE_DIMENSIONS[share]
@@ -140,7 +140,7 @@ def page(path, title, description, active, body, home=False, share='worship-nave
     markup = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(headtitle)}</title><meta name="description" content="{meta}"><meta name="theme-color" content="#4c252e">
-<meta name="robots" content="{robots}">{canonical}<meta property="og:url" content="{url}"><meta property="og:site_name" content="{PARISH}"><meta property="og:title" content="{escape(headtitle,quote=True)}"><meta property="og:description" content="{meta}"><meta property="og:type" content="{'article' if path.startswith('journal/') else 'website'}"><meta property="og:locale" content="en_US"><meta property="og:image" content="{image_url}"><meta property="og:image:type" content="image/webp"><meta property="og:image:width" content="{image_size['width']}"><meta property="og:image:height" content="{image_size['height']}"><meta property="og:image:alt" content="{image_alt}">
+{discovery}<meta property="og:url" content="{url}"><meta property="og:site_name" content="{PARISH}"><meta property="og:title" content="{escape(headtitle,quote=True)}"><meta property="og:description" content="{meta}"><meta property="og:type" content="{'article' if path.startswith('journal/') else 'website'}"><meta property="og:locale" content="en_US"><meta property="og:image" content="{image_url}"><meta property="og:image:type" content="image/webp"><meta property="og:image:width" content="{image_size['width']}"><meta property="og:image:height" content="{image_size['height']}"><meta property="og:image:alt" content="{image_alt}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{escape(headtitle,quote=True)}"><meta name="twitter:description" content="{meta}"><meta name="twitter:image" content="{image_url}"><meta name="twitter:image:alt" content="{image_alt}"><script type="application/ld+json">{structured}</script>
 <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="96x96"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180"><link rel="preload" href="/assets/serif.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="/site.css"><script src="/site.js" defer></script></head>
 <body><a href="#main" class="skip">Skip to content</a>{nav(active, bool(active) and path != active)}<main id="main" tabindex="-1">{body}</main>{newsletter()}{footer()}</body></html>'''
@@ -416,16 +416,12 @@ for event in EVENTS:
 page('404', 'Page not found', 'Find worship dates, parish stories, photographs, and contact information.', '',
      intro('Armenian Church of Columbus', 'This page could not be found', 'The link may have changed. You can return to the homepage or find the parish information below.')
      + '<section class="wrap reading-sec">' + actions(a('/', 'Go to the homepage', 'btn primary'), a('/visit/', 'Visit &amp; events', 'text-link'), a('/contact/', 'Contact the parish', 'text-link')) + '</section>',
-     noindex=True)
+     error_page=True)
 (DIST/'404/index.html').replace(DIST/'404.html')
 (DIST/'404').rmdir()
 
-if INDEXABLE:
-    sitemap = ET.Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
-    for url in PAGE_URLS:
-        ET.SubElement(ET.SubElement(sitemap,'url'),'loc').text = url
-    ET.ElementTree(sitemap).write(DIST/'sitemap.xml', encoding='UTF-8', xml_declaration=True)
-    (DIST/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n')
-else:
-    (DIST/'sitemap.xml').unlink(missing_ok=True)
-    (DIST/'robots.txt').write_text('User-agent: *\nAllow: /\n')
+sitemap = ET.Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
+for url in PAGE_URLS:
+    ET.SubElement(ET.SubElement(sitemap,'url'),'loc').text = url
+ET.ElementTree(sitemap).write(DIST/'sitemap.xml', encoding='UTF-8', xml_declaration=True)
+(DIST/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {ORIGIN}/sitemap.xml\n')

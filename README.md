@@ -8,6 +8,12 @@ Use Python 3.9 or later with time zone data for America/New_York. Edit events, j
 
 Run `python3 build.py` and commit the changed source and generated pages together. To preview locally, run `python3 -m http.server 8000 --directory docs` and open http://localhost:8000/.
 
+## Search visibility
+
+The public domain is `https://columbus.am`. Each build includes every public page in `sitemap.xml`, points search engines to that domain, and allows crawling in `robots.txt`. Keep drafts in a local or access-controlled preview. The household directory stays outside the public site.
+
+After publication, verify the sitemap URLs return HTTP 200, match their canonical URLs and have no restrictive response headers. Check that missing pages return HTTP 404. The error template stays outside the sitemap. The sitemap URL for Google Search Console and Bing Webmaster Tools is `https://columbus.am/sitemap.xml`.
+
 ## Publish
 
 In GitHub, open Settings → Pages and choose **Deploy from a branch**, branch **main**, folder **/docs**. A push to main publishes the contents of that folder. The public pages use relative navigation and asset paths so they can be checked on the GitHub Pages project address before connecting columbus.am.
