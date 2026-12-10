@@ -4,16 +4,16 @@ PRODID:-//Armenian Church of Columbus//Gatherings//EN
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:santa-december-2026@columbus.am
-SEQUENCE:1
-DTSTAMP:20261122T160000Z
-DTSTART;VALUE=DATE:20261219
-DTEND;VALUE=DATE:20261220
-SUMMARY:December Divine Liturgy (Badarak) — Armenian Church of Columbus
-DESCRIPTION:Join us for Badarak at St. James in Clintonville. The service 
- has moved from December 12 to December 19. The start time will be announc
- ed.
-URL:https://www.google.com/maps/search/?api=1&query=St.+James+Episcopal+Ch
- urch%2C+3400+Calumet+St%2C+Columbus%2C+OH+43214
+SEQUENCE:2
+DTSTAMP:20261210T144515Z
+DTSTART:20261219T203000Z
+SUMMARY:December Badarak & a Visit from Santa — Armenian Church of Colum
+ bus
+DESCRIPTION:Join us for Divine Liturgy\, holiday fellowship and a visit fr
+ om Santa. Please bring a small toy labeled with your child’s name so Sa
+ nta can give it to them.
+URL:https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-th
+ e-new-primate-17665744
 TRANSP:TRANSPARENT
 LOCATION:St. James Episcopal Church
 END:VEVENT

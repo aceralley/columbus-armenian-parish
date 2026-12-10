@@ -12,16 +12,71 @@
   "events": [
     {
       "id": "december-badarak-2026",
-      "title": "December Divine Liturgy (Badarak)",
+      "title": "December Badarak & a Visit from Santa",
       "date": "2026-12-19",
+      "time": "15:30",
+      "venue": "St. James Episcopal Church",
+      "description": "Join us for Divine Liturgy, holiday fellowship and a visit from Santa. Please bring a small toy labeled with your child’s name so Santa can give it to them.",
+      "source": "https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-the-new-primate-17665744",
+      "updated_utc": "20261210T144515Z",
+      "source_label": "Parish announcement",
+      "calendar_uid": "santa-december-2026",
+      "sequence": 2
+    },
+    {
+      "id": "armenian-christmas-2027",
+      "title": "Armenian Christmas",
+      "date": "2027-01-16",
       "time": "",
       "venue": "St. James Episcopal Church",
-      "description": "Join us for Badarak at St. James in Clintonville. The service has moved from December 12 to December 19. The start time will be announced.",
-      "source": "https://www.google.com/maps/search/?api=1&query=St.+James+Episcopal+Church%2C+3400+Calumet+St%2C+Columbus%2C+OH+43214",
-      "updated_utc": "20261122T160000Z",
-      "source_label": "Get directions",
-      "calendar_uid": "santa-december-2026",
-      "sequence": 1
+      "description": "Celebrate the birth and baptism of Jesus Christ with our parish.",
+      "source": "https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-the-new-primate-17665744",
+      "updated_utc": "20261210T144515Z",
+      "source_label": "Parish announcement"
+    },
+    {
+      "id": "lent-2027",
+      "title": "Lenten Service",
+      "date": "2027-02-20",
+      "time": "",
+      "venue": "St. James Episcopal Church",
+      "description": "Gather with us for prayer during Great Lent.",
+      "source": "https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-the-new-primate-17665744",
+      "updated_utc": "20261210T144515Z",
+      "source_label": "Parish announcement"
+    },
+    {
+      "id": "palm-sunday-2027",
+      "title": "Palm Sunday Service",
+      "date": "2027-03-20",
+      "time": "",
+      "venue": "St. James Episcopal Church",
+      "description": "Join us as we remember Christ’s entry into Jerusalem.",
+      "source": "https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-the-new-primate-17665744",
+      "updated_utc": "20261210T144515Z",
+      "source_label": "Parish announcement"
+    },
+    {
+      "id": "easter-2027",
+      "title": "Easter Celebration",
+      "date": "2027-04-10",
+      "time": "",
+      "venue": "St. James Episcopal Church",
+      "description": "Celebrate the Resurrection of Christ with our Columbus parish.",
+      "source": "https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-the-new-primate-17665744",
+      "updated_utc": "20261210T144515Z",
+      "source_label": "Parish announcement"
+    },
+    {
+      "id": "mothers-day-2027",
+      "title": "Mother’s Day Service",
+      "date": "2027-05-15",
+      "time": "",
+      "venue": "St. James Episcopal Church",
+      "description": "Join us in giving thanks for our mothers and remembering those who have passed away.",
+      "source": "https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-the-new-primate-17665744",
+      "updated_utc": "20261210T144515Z",
+      "source_label": "Parish announcement"
     }
   ],
   "stories": [
