@@ -51,9 +51,11 @@ def brand():
     return '<a class="brand" href="/" aria-label="Armenian Church of Columbus home"><img src="/assets/parish-cross.svg" alt="" width="41" height="52"><span>Armenian Church<small>of Columbus</small></span></a>'
 
 def nav(active, section_only=False):
-    items = [('visit','Visit &amp; events'),('parish-life','Parish life'),('journal','Journal'),('photos','Photos'),('contact','Contact')]
+    items = [('visit','Visit'),('calendar','Calendar'),('parish-life','Parish life'),('journal','Journal'),('photos','Photos'),('contact','Contact')]
     current = 'location' if section_only else 'page'
-    links = ''.join(f'<a href="/{slug}/"'+(f' aria-current="{current}"' if slug==active else '')+f'>{label}</a>' for slug,label in items)
+    def href(slug):
+        return '/visit/#gatherings' if slug == 'calendar' else f'/{slug}/'
+    links = ''.join(f'<a href="{href(slug)}"'+(f' aria-current="{current}"' if slug==active else '')+f'>{label}</a>' for slug,label in items)
     give = '<a href="/give/" class="give-link"'+(' aria-current="page"' if active=='give' else '')+'>'+icon('heart')+'Donate</a>'
     return f'<header class="mast"><div class="wrap mast-inner">{brand()}<button class="menu-toggle" type="button" aria-controls="main-nav" aria-expanded="false">{icon("menu")}Menu</button><nav id="main-nav" aria-label="Main navigation">{links}{a(DATA["subscribe"],"Sign up for the newsletter","mobile-subscribe")}{give}</nav></div></header>'
 
@@ -64,7 +66,7 @@ def newsletter():
     return f'<aside class="mailband"><div class="wrap mail-inner"><div class="mail-copy"><span class="mail-icon">{icon("mail")}</span><div><h2>Parish newsletter</h2><p>Service dates, family gatherings, and news from Central Ohio.</p></div></div>{actions(a(DATA["subscribe"],"Subscribe by email","btn light"),a(DATA["facebook"],"Follow on Facebook","hero-link"))}</div></aside>'
 
 def footer():
-    return f'<footer><div class="wrap foot"><div>{brand()}<p>A mission parish of the Eastern Diocese<br>of the Armenian Church of America.</p></div><div><span class="foot-head">Community</span>{a("/visit/","Visit &amp; events")}{a("/parish-life/","Parish life")}{a("/journal/","Parish journal")}{a("/photos/","Parish photo album")}{a("/history/","Community history")}</div><div><span class="foot-head">Connect</span>{a("/contact/","Contact the parish")}{a("/contact/#directory","Family directory updates")}{a(DATA["facebook"],"Facebook")}{a("/give/","Giving")}</div><div><span class="foot-head">Our church</span>{a(DATA["diocese"],"Eastern Diocese")}{a(DATA["diocesan_parishes"],"Diocesan parish directory")}{a(DATA["parish_archive"],"St. Gregory of Narek")}</div></div><div class="wrap foot-base"><span>© 2026 Armenian Church of Columbus</span>{a("/privacy/","Privacy, photo permissions &amp; terms","text-link")}</div></footer>'
+    return f'<footer><div class="wrap foot"><div>{brand()}<p>A mission parish of the Eastern Diocese<br>of the Armenian Church of America.</p></div><div><span class="foot-head">Community</span>{a("/visit/","Plan your visit")}{a("/visit/#gatherings","Parish calendar")}{a("/parish-life/","Parish life")}{a("/journal/","Parish journal")}{a("/photos/","Parish photo album")}{a("/history/","Community history")}</div><div><span class="foot-head">Connect</span>{a("/contact/","Contact the parish")}{a("/contact/#directory","Family directory updates")}{a(DATA["facebook"],"Facebook")}{a("/give/","Giving")}</div><div><span class="foot-head">Our church</span>{a(DATA["diocese"],"Eastern Diocese")}{a(DATA["diocesan_parishes"],"Diocesan parish directory")}{a(DATA["parish_archive"],"St. Gregory of Narek")}</div></div><div class="wrap foot-base"><span>© 2026 Armenian Church of Columbus</span>{a("/privacy/","Privacy, photo permissions &amp; terms","text-link")}</div></footer>'
 
 def portable_page_links(markup, path):
     """Make navigation work on a custom domain and below a Pages project path."""
@@ -164,10 +166,10 @@ def event_panel(event, detail):
     missing = []
     if not event.get('time'): missing.append('time')
     if not event.get('venue'): missing.append('location')
-    pending = (' and '.join(missing) + ' to follow').capitalize() if missing else ''
+    pending = (' and '.join(missing) + ' to be confirmed').capitalize() if missing else ''
     status = ' · '.join(part for part in (place, pending) if part)
     title, eid = escape(event['title']), escape(event['id'],quote=True)
-    details = (f'<p>{escape(event["description"])}</p>'+actions(a(f'/calendar/{eid}.ics','Save the date','text-link','calendar'),'' if event['source'] == DATA['directions'] else a(event['source'],event.get('source_label','Parish announcement'),'text-link'))) if detail else a('/visit/#gatherings','Event details','btn outline')
+    details = (f'<p>{escape(event["description"])}</p>'+actions(a(f'/calendar/{eid}.ics','Save the date','text-link','calendar'),'' if event['source'] == DATA['directions'] else a(event['source'],event.get('source_label','Parish announcement'),'text-link'))) if detail else a('/visit/#gatherings','View all upcoming events','btn primary','calendar')
     layout = 'detail' if detail else 'compact'
     kicker = 'Upcoming gathering' if detail else 'Next gathering'
     return f'<div class="event-inner {layout}" data-gathering="{when.isoformat()}"><div class="date-tile" aria-hidden="true"><span>{when.strftime("%b")}</span><strong>{when.day}</strong></div><div class="event-text"><p class="label">{kicker}</p><h2>{title}</h2><p class="event-meta"><time datetime="{when}">{display_date(event["date"],True)}</time><span>{escape(status)}</span></p></div><div class="event-more">{details}</div></div>'
@@ -175,8 +177,10 @@ def event_panel(event, detail):
 def calendar(detail=False):
     fallback = '<div class="empty-event"><div><p class="label">Upcoming gatherings</p><h2>Watch for the next parish date</h2><p>We share service dates and family events in the parish newsletter.</p></div>'+a(DATA['subscribe'],'Get parish dates','btn outline')+'</div>'
     upcoming=[e for e in EVENTS if date.fromisoformat(e['date'])>=datetime.now(LOCAL).date()]
+    heading = ('<div class="calendar-heading"><h2>Parish calendar</h2>'
+               '<p>Services usually begin at <strong>3:30 PM Eastern</strong>. Check each date for the confirmed time.</p></div>') if detail else ''
     items = upcoming
-    return '<section id="gatherings" class="eventband" aria-label="Upcoming gatherings"><div class="wrap">'+''.join(event_panel(e,detail) for e in items)+f'<div class="event-fallback"{" hidden" if items else ""}>{fallback}</div></div></section>'
+    return '<section id="gatherings" class="eventband" aria-label="Upcoming gatherings" tabindex="-1"><div class="wrap">'+heading+''.join(event_panel(e,detail) for e in items)+f'<div class="event-fallback"{" hidden" if items else ""}>{fallback}</div></div></section>'
 
 def credit_line(photo):
     if photo.get('courtesy'):
@@ -285,7 +289,7 @@ def article(s):
     extra=a(s['album'],'View the photo album','btn primary','photo') if s['album'] else ''
     return f'''<article class="article"><div class="wrap"><a class="crumb" href="/journal/">Parish journal</a><div class="article-top"><p class="label">{escape(s['category'])}</p><h1>{escape(s['title'])}</h1><p><time datetime="{s['date']}">{display_date(s['date'])}</time></p></div><figure class="article-fig"><img src="/assets/{s['image']}" alt="{escape(s['alt'],quote=True)}"><figcaption>{escape(s['caption'])}</figcaption></figure><div class="prose">{photo_notice}</div><div class="prose">{''.join('<p>'+escape(p)+'</p>' for p in s['paragraphs'])}{actions(extra,a(s['source'],s['source_label'],'text-link'))}</div></div></article>'''
 
-hero=f'''<section class="hero"><div class="hero-photo"><img src="/assets/worship-nave.webp" width="867" height="684" fetchpriority="high" alt="Our congregation gathered for the Divine Liturgy at St. James in Clintonville."></div><div class="wrap"><div class="hero-copy"><p class="welcome"><span class="dash"></span><span lang="hy">Բարի գալուստ</span><span class="welcome-rule"></span>Welcome</p><h1>An Armenian home<br><em>in Central Ohio.</em></h1><p class="hero-summary">Everyone is welcome to worship with us. We gather at St. James Episcopal Church in Clintonville for Badarak, the Armenian Divine Liturgy.</p>{actions(a('/visit/','Plan your visit','btn light','pin'),a('/give/','Donate','btn light','heart'),a('#gatherings','Upcoming gatherings','hero-link'))}</div></div></section>'''
+hero=f'''<section class="hero"><div class="hero-photo"><img src="/assets/worship-nave.webp" width="867" height="684" fetchpriority="high" alt="Our congregation gathered for the Divine Liturgy at St. James in Clintonville."></div><div class="wrap"><div class="hero-copy"><p class="welcome"><span class="dash"></span><span lang="hy">Բարի գալուստ</span><span class="welcome-rule"></span>Welcome</p><h1>An Armenian home<br><em>in Central Ohio.</em></h1><p class="hero-summary">Everyone is welcome to worship with us. We gather at St. James Episcopal Church in Clintonville for Badarak, the Armenian Divine Liturgy.</p>{actions(a('/visit/','Plan your visit','btn light','pin'),a('/give/','Donate','btn light','heart'),a('/visit/#gatherings','Upcoming gatherings','hero-link'))}</div></div></section>'''
 home_journal='<section class="wrap home-journal"><div class="section-head"><div><p class="label"><span class="dash"></span>Stories &amp; photographs</p><h2>The parish journal</h2></div>'+a('/journal/','View all stories','text-link')+'</div><div class="cards">'+''.join(card(s) for s in STORIES[:3])+'</div></section>'
 home_life=f'''<section class="life-promo"><div class="wrap history-feature"><img class="memorial-portrait" src="/assets/khachkar-april-24-2025.webp" width="1152" height="1536" alt="Flowers at the foot of the carved Armenian cross-stone in the garden at St. James." loading="lazy"><div><p class="label"><span class="dash"></span>Our parish</p><h2>Roots in Central Ohio</h2><p>In the garden at St. James stands a <i>khachkar</i>, a carved cross-stone brought here from Armenia. It is one place where our community gathers to remember.</p>{actions(a('/history/','Explore our community’s history','text-link'),a('/photos/','Browse parish photos','text-link'))}</div></div></section>'''
 page('',PARISH,'Find the next Armenian parish gathering, plan a visit to St. James in Clintonville, and explore Armenian faith and community life in Central Ohio.','',hero+calendar()+home_journal+home_life,True)

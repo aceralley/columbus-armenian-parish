@@ -234,3 +234,23 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   .history-contents ul, .history-illustration { grid-template-columns: 1fr; }
   .history-illustration { max-width: 19rem; gap: .3rem; }
 }
+
+/* Parish schedule and direct calendar navigation */
+.calendar-heading { padding-block: 1.8rem 1.3rem; }
+.calendar-heading h2 { font-size: clamp(2.1rem, 4vw, 3rem); }
+.calendar-heading p { margin-top: .45rem; color: #514b42; }
+.calendar-heading ~ .detail { border-top: 1px solid #d8c9b5; }
+@media (min-width: 901px) and (max-width: 1150px) {
+  .mast-inner { gap: .85rem; padding-inline: 1.6rem; }
+  #main-nav { gap: clamp(.75rem, 1.45vw, 1rem); white-space: nowrap; }
+}
+@media (max-width: 750px) {
+  .compact .event-more { margin-top: .7rem; }
+  .compact .event-more .btn { white-space: normal; text-align: center; }
+  .calendar-heading ~ .detail { padding-block: 1.45rem; }
+}
+@media (max-width: 460px) {
+  .compact .date-tile { grid-row: 1; }
+  .compact .event-more { grid-column: 1 / -1; justify-self: stretch; }
+  .compact .event-more .btn { width: 100%; }
+}
