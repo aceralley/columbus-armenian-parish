@@ -4,13 +4,11 @@ PRODID:-//Armenian Church of Columbus//Gatherings//EN
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:easter-2027@columbus.am
-SEQUENCE:1
-DTSTAMP:20261212T031612Z
-DTSTART;VALUE=DATE:20270410
-DTEND;VALUE=DATE:20270411
+SEQUENCE:2
+DTSTAMP:20261212T040557Z
+DTSTART:20270410T193000Z
 SUMMARY:Easter Celebration — Armenian Church of Columbus
-DESCRIPTION:Time to be confirmed. Celebrate the Resurrection of Christ wit
- h our Columbus parish.
+DESCRIPTION:Celebrate the Resurrection of Christ with our Columbus parish.
 URL:https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-th
  e-new-primate-17665744
 TRANSP:TRANSPARENT

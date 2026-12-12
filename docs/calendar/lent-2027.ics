@@ -4,13 +4,11 @@ PRODID:-//Armenian Church of Columbus//Gatherings//EN
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:lent-2027@columbus.am
-SEQUENCE:1
-DTSTAMP:20261212T031612Z
-DTSTART;VALUE=DATE:20270220
-DTEND;VALUE=DATE:20270221
+SEQUENCE:2
+DTSTAMP:20261212T040557Z
+DTSTART:20270220T203000Z
 SUMMARY:Lenten Service — Armenian Church of Columbus
-DESCRIPTION:Time to be confirmed. Gather with us for prayer during Great L
- ent.
+DESCRIPTION:Gather with us for prayer during Great Lent.
 URL:https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-th
  e-new-primate-17665744
 TRANSP:TRANSPARENT

@@ -192,7 +192,7 @@ def calendar(detail=False):
     fallback = '<div class="empty-event"><div><p class="label">Upcoming gatherings</p><h2>Watch for the next parish date</h2><p>We share service dates and family events in the parish newsletter.</p></div>'+a(DATA['subscribe'],'Get parish dates','btn outline')+'</div>'
     upcoming=[e for e in EVENTS if date.fromisoformat(e['date'])>=datetime.now(LOCAL).date()]
     heading = ('<div class="calendar-heading"><h2>Parish calendar</h2>'
-               '<p>Services usually begin at <strong>3:30 PM Eastern</strong>. Check each date for the confirmed time.</p></div>') if detail else ''
+               '<p>All times are local to Columbus, Ohio.</p></div>') if detail else ''
     items = upcoming
     return '<section id="gatherings" class="eventband" aria-label="Upcoming gatherings" tabindex="-1"><div class="wrap">'+heading+''.join(event_panel(e,detail) for e in items)+f'<div class="event-fallback"{" hidden" if items else ""}>{fallback}</div></div></section>'
 
