@@ -120,6 +120,8 @@ details[open] summary:after{content:''}details[open] summary:before{display:none
 .event-gallery nav span{margin-right:.5rem}
 .event-gallery nav a{display:inline-grid;place-items:center;min-width:44px;min-height:44px;text-decoration:underline}
 
+.policy a[href^="mailto:"] { overflow-wrap: anywhere; }
+
 /* All editorial photographs open in the same in-page viewer. */
 a[data-photo] { display: block; cursor: zoom-in; }
 a.photo-open { display: grid; }

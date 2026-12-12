@@ -4,16 +4,17 @@ PRODID:-//Armenian Church of Columbus//Gatherings//EN
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:mothers-day-2027@columbus.am
-SEQUENCE:0
-DTSTAMP:20261210T144515Z
+SEQUENCE:1
+DTSTAMP:20261212T031612Z
 DTSTART;VALUE=DATE:20270515
 DTEND;VALUE=DATE:20270516
 SUMMARY:Mother’s Day Service — Armenian Church of Columbus
-DESCRIPTION:Join us in giving thanks for our mothers and remembering those
-  who have passed away.
+DESCRIPTION:Time to be confirmed. Join us in giving thanks for our mothers
+  and remembering those who have passed away.
 URL:https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-th
  e-new-primate-17665744
 TRANSP:TRANSPARENT
-LOCATION:St. James Episcopal Church
+LOCATION:St. James Episcopal Church\, 3400 Calumet St\, Columbus\, OH 4321
+ 4
 END:VEVENT
 END:VCALENDAR

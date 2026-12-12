@@ -16,6 +16,10 @@ SITE = json.loads((ROOT / 'content/site.json').read_text())
 IMAGE_DIMENSIONS = json.loads((ROOT / 'content/image-dimensions.json').read_text())
 PHOTOS = json.loads((ROOT / 'content/photos.json').read_text())
 PARISH = 'Armenian Church of Columbus'
+WORSHIP = DATA['worship_location']
+ADDRESS = WORSHIP['address']
+CITY_STATE_ZIP = f"{ADDRESS['addressLocality']}, {ADDRESS['addressRegion']} {ADDRESS['postalCode']}"
+ADDRESS_HTML = f"{escape(ADDRESS['streetAddress'])}<br>{escape(CITY_STATE_ZIP)}"
 ORIGIN = os.environ.get('PUBLIC_SITE_ORIGIN', SITE['canonical_origin']).rstrip('/')
 origin_parts = urlsplit(ORIGIN)
 if origin_parts.scheme != 'https' or not origin_parts.netloc or origin_parts.path or origin_parts.query or origin_parts.fragment:
@@ -47,7 +51,7 @@ def mail(subject):
     return 'mailto:' + DATA['email'] + '?subject=' + quote(subject)
 
 def brand():
-    return '<a class="brand" href="/" aria-label="Armenian Church of Columbus home"><img src="/assets/parish-cross.svg" alt="" width="41" height="52"><span>Armenian Church<small>of Columbus</small></span></a>'
+    return '<a class="brand" href="/" aria-label="Armenian Church of Columbus home"><img src="/assets/parish-cross.svg" alt="" width="41" height="52"><span>Armenian Church <small>of Columbus</small></span></a>'
 
 def nav(active, section_only=False):
     items = [('visit','Visit'),('calendar','Calendar'),('parish-life','Parish life'),('journal','Journal'),('photos','Photos'),('contact','Contact')]
@@ -70,9 +74,8 @@ def footer():
 def portable_page_links(markup, path):
     """Make navigation work on a custom domain and below a Pages project path."""
     if path == '404':
-        # A missing URL may have any depth. This Pages address also redirects
-        # to the custom domain after it is connected in the repository settings.
-        prefix = 'https://aceralley.github.io/columbus-armenian-parish/'
+        # GitHub can serve this document at a missing URL of any depth.
+        prefix = ORIGIN + '/'
     else:
         depth = len(Path(path).parts)
         prefix = '../' * depth if depth else './'
@@ -92,8 +95,8 @@ def portable_page_links(markup, path):
 def page(path, title, description, active, body, home=False, share='worship-nave.webp', error_page=False):
     headtitle = f'{PARISH} · Central Ohio' if home else f'{title} · {PARISH}'
     meta = escape(description,quote=True)
-    url = ORIGIN + '/' + (path.strip('/') + '/' if path else '')
-    discovery = ''
+    url = ORIGIN + ('/404.html' if error_page else '/' + (path.strip('/') + '/' if path else ''))
+    discovery = '<meta name="robots" content="noindex,follow">'
     if not error_page:
         PAGE_URLS.append(url)
         discovery = ('<meta name="robots" content="index,follow">'
@@ -123,22 +126,33 @@ def page(path, title, description, active, body, home=False, share='worship-nave
              'description':'A mission parish of the Eastern Diocese of the Armenian Church of America, serving Columbus and Central Ohio.',
              'areaServed':'Central Ohio','sameAs':[DATA['facebook']],'email':DATA['email'],
              'parentOrganization':{'@type':'Organization','name':'Eastern Diocese of the Armenian Church of America','url':DATA['diocese']},
-             'location':{'@type':'Place','name':'St. James Episcopal Church — usual worship location',
-                         'address':{'@type':'PostalAddress','streetAddress':'3400 Calumet Street','addressLocality':'Columbus',
-                                    'addressRegion':'OH','postalCode':'43214','addressCountry':'US'}}}
+             'address':{'@type':'PostalAddress','name':f"{PARISH} c/o {WORSHIP['name']}", **ADDRESS},
+             'location':{'@type':'Place','name':WORSHIP['name'],
+                         'address':{'@type':'PostalAddress', **ADDRESS}}}
         ])
     structured = json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False).replace('<',r'\u003c')
     def linked_image(match):
         tag = match['image']
         asset = re.search(r'src="([^"]+)"', tag)[1]
         alt = re.search(r'alt="([^"]*)"', tag)[1]
+        if asset == '/assets/khachkar-april-24-2025.webp':
+            preview = '/assets/photo-previews/khachkar-april-24-2025.webp'
+            tag = tag.replace(f'src="{asset}"', f'src="{preview}"')
+            display_width = '26rem' if home else '16rem'
+            tag = (f'<picture><source media="(min-width: 901px)" '
+                   f'srcset="{preview} 585w, {asset} 1152w" sizes="{display_width}">'
+                   f'{tag}</picture>')
         return f'{match["parent"]}<a data-photo href="{asset}" aria-label="Enlarge photo. {alt}">{tag}</a>'
 
     body = re.sub(r'(?P<parent><figure[^>]*>|<div class="hero-photo">|<div class="wrap history-feature">)(?P<image><img [^>]+>)', linked_image, body)
     if 'data-photo' in body:
         body += PHOTO_VIEWER
+    # A preview of the error page also loads its assets from the canonical site.
+    asset_source = ORIGIN if error_page else "'self'"
+    policy = (f"default-src 'none'; script-src {asset_source}; style-src {asset_source}; "
+              f"img-src {asset_source}; font-src {asset_source}; base-uri 'none'; form-action 'none'")
     markup = f'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{escape(policy, quote=True)}"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(headtitle)}</title><meta name="description" content="{meta}"><meta name="theme-color" content="#4c252e">
 {discovery}<meta property="og:url" content="{url}"><meta property="og:site_name" content="{PARISH}"><meta property="og:title" content="{escape(headtitle,quote=True)}"><meta property="og:description" content="{meta}"><meta property="og:type" content="{'article' if path.startswith('journal/') else 'website'}"><meta property="og:locale" content="en_US"><meta property="og:image" content="{image_url}"><meta property="og:image:type" content="image/webp"><meta property="og:image:width" content="{image_size['width']}"><meta property="og:image:height" content="{image_size['height']}"><meta property="og:image:alt" content="{image_alt}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{escape(headtitle,quote=True)}"><meta name="twitter:description" content="{meta}"><meta name="twitter:image" content="{image_url}"><meta name="twitter:image:alt" content="{image_alt}"><script type="application/ld+json">{structured}</script>
@@ -295,7 +309,7 @@ home_life=f'''<section class="life-promo"><div class="wrap history-feature"><img
 page('',PARISH,'Find the next Armenian parish gathering, plan a visit to St. James in Clintonville, and explore Armenian faith and community life in Central Ohio.','',hero+calendar()+home_journal+home_life,True)
 
 visit=intro('Worship &amp; gatherings','Plan your visit','We usually celebrate Badarak, the Armenian Divine Liturgy, one Saturday a month at St. James Episcopal Church in Clintonville. Everyone is welcome, whether you grew up in the Armenian Church or are visiting for the first time.')+calendar(True)
-visit+=f'''<section class="wrap split visit-place" id="worship"><div><p class="label"><span class="dash"></span>Where we worship</p><h2>St. James Episcopal Church</h2><address>3400 Calumet Street<br>Columbus, OH 43214</address>{actions(a(DATA["directions"],"Get directions","btn primary","pin"))}<h3>Stay for dinner</h3><p>Join us for a potluck dinner after every Badarak. Bring a favorite dish if you’d like, or just come and eat with us. There’s plenty for everyone.</p></div><figure><img src="/assets/worship-nave.webp" width="867" height="684" alt="The aisle and altar inside St. James Episcopal Church."><figcaption>Inside St. James in Clintonville.</figcaption></figure></section>'''
+visit+=f'''<section class="wrap split visit-place" id="worship"><div><p class="label"><span class="dash"></span>Where we worship</p><h2>{escape(WORSHIP['name'])}</h2><address>{ADDRESS_HTML}</address>{actions(a(DATA["directions"],"Get directions","btn primary","pin"))}<h3>Stay for dinner</h3><p>Join us for a potluck dinner after every Badarak. Bring a favorite dish if you’d like, or just come and eat with us. There’s plenty for everyone.</p></div><figure><img src="/assets/worship-nave.webp" width="867" height="684" alt="The aisle and altar inside St. James Episcopal Church."><figcaption>Inside St. James in Clintonville.</figcaption></figure></section>'''
 visit+='<section class="questions wrap"><h2>Before you come</h2>'+faq('What is Badarak?',f'<p>Badarak is our Divine Liturgy. The congregation gathers for Scripture, hymns, prayer, and Holy Communion. If the service is new to you, you can follow along at your own pace.</p>'+a(DATA['liturgy'],'A guide from the Eastern Diocese','text-link'))+faq('Can I bring my children?',f'<p>Yes. Children are welcome at worship. On church school days, Dr. Luiza Balabanyan teaches Armenian letters and Christian traditions downstairs at St. James.</p>')+faq('Whom can I ask about a baptism or another service?',f'<p>The Mission Parish Council can put you in touch with our visiting priest, Fr. Hratch Sargsyan.</p>'+a(mail('Pastoral or sacramental inquiry'),'Contact the parish','text-link'))+'</section>'
 page('visit','Visit & events','Upcoming events, directions to St. James Episcopal Church, and answers for first-time visitors and families.','visit',visit)
 
@@ -347,13 +361,13 @@ history += f'''<aside class="history-invitation"><h2>Add your memories</h2>
 page('history', 'Our parish history', 'The history of Armenians in Columbus and Central Ohio, from the first families and student gatherings to the Armenian Church of Columbus.', 'parish-life', history)
 
 contact=intro('Mission Parish Council','Contact the parish','Have a question about the parish or an idea for a gathering? We’d love to hear from you.')
-contact+=f'''<section class="wrap contact-grid"><div class="contact-main"><h2>Email the parish</h2><p>Email the Mission Parish Council about volunteering, church school, or arranging a baptism. For service dates and directions, see {a('/visit/','Visit &amp; events','text-link')}.</p>{a('mailto:'+DATA['email'],DATA['email'],'email-link')}<section id="council"><h2>Mission Parish Council</h2><p>Fr. Hratch Sargsyan presides over the Mission Parish Council. The council helps organize worship, parish gatherings, and the search for a permanent church home.</p><ul><li><strong>President</strong> · Harut Koulian</li><li><strong>Secretary</strong> · Vahagn Zakaryan</li><li>Tigran Safaryan</li><li>Marat Babahanyan</li><li>Samvel Nersisyan</li><li>Dr. Luiza Balabanyan</li><li>Adam Bdoyan</li><li>Arpi Roach</li></ul></section><h2 id="newsletter">Parish newsletter</h2><p>Our newsletter shares service dates and invitations. Follow our Facebook page for updates and photographs between gatherings.</p>{actions(a(DATA['subscribe'],'Subscribe by email','btn primary','mail'),a(DATA['facebook'],'Find us on Facebook','text-link'))}{a(DATA['archive'],'Read past newsletters','text-link past-issue')}</div><aside class="paper" id="directory"><p class="label">Community records</p><h2>Family directory</h2><p>If you’d like your household included in the parish directory, you can send us your details. The parish and diocese keep these records for their own use.</p>{a(DATA['registry'],'Add your household','btn outline')}<p>To correct an existing entry or ask about a printed copy, write to the council.</p>{a(mail('Family directory correction or inquiry'),'Contact the directory editor','text-link')}</aside></section>'''
+contact+=f'''<section class="wrap contact-grid"><div class="contact-main"><h2>Email the parish</h2><p>Email the Mission Parish Council about volunteering, church school, or arranging a baptism. For service dates and directions, see {a('/visit/','Visit &amp; events','text-link')}.</p>{a('mailto:'+DATA['email'],DATA['email'],'email-link')}<section id="mailing-address"><h2>Mailing address</h2><address>{escape(PARISH)}<br>c/o {escape(WORSHIP['name'])}<br>{ADDRESS_HTML}</address></section><section id="council"><h2>Mission Parish Council</h2><p>Fr. Hratch Sargsyan presides over the Mission Parish Council. The council helps organize worship, parish gatherings, and the search for a permanent church home.</p><ul><li><strong>President</strong> · Harut Koulian</li><li><strong>Secretary</strong> · Vahagn Zakaryan</li><li>Tigran Safaryan</li><li>Marat Babahanyan</li><li>Samvel Nersisyan</li><li>Dr. Luiza Balabanyan</li><li>Adam Bdoyan</li><li>Arpi Roach</li></ul></section><h2 id="newsletter">Parish newsletter</h2><p>Our newsletter shares service dates and invitations. Follow our Facebook page for updates and photographs between gatherings.</p>{actions(a(DATA['subscribe'],'Subscribe by email','btn primary','mail'),a(DATA['facebook'],'Find us on Facebook','text-link'))}{a(DATA['archive'],'Read past newsletters','text-link past-issue')}</div><aside class="paper" id="directory"><p class="label">Community records</p><h2>Family directory</h2><p>If you’d like your household included in the parish directory, you can send us your details. The parish and diocese keep these records for their own use.</p>{a(DATA['registry'],'Add your household','btn outline')}<p>To correct an existing entry or ask about a printed copy, write to the council.</p>{a(mail('Family directory correction or inquiry'),'Contact the directory editor','text-link')}</aside></section>'''
 page('contact','Contact','Reach the Mission Parish Council, subscribe to announcements, volunteer, or send a private directory update.','contact',contact)
 
 give=intro('Support the parish','Give to the parish','Give online or bring your gift to a parish gathering.')
 checkout=a(DATA['donately'],'Give through Donately','btn primary','heart') if DATA['donately'] else a(mail('Giving to the Armenian Church of Columbus'),'Request giving instructions','btn primary','mail')
 detail='Through Donately, you can give once or monthly by credit card or bank account.' if DATA['donately'] else 'For an online or recurring gift, email the Mission Parish Council for current Donately instructions.'
-give+=f'''<section class="wrap split giving"><div><h2>Make a gift</h2><p>Your gifts support worship, church school, and the search for a permanent home.</p><p>{detail} Cash and checks are welcome at parish gatherings.</p><p>Donations to the Armenian Church of Columbus are tax-deductible to the extent permitted by law.</p>{checkout}<p class="note">Trouble opening the form or managing a monthly gift? {a(mail('Parish giving question'),'Email the parish council','text-link')}.</p></div><div class="paper"><h2>A permanent church home</h2><p>Our community currently gathers at St. James in Clintonville. The parish continues to seek a permanent home for worship, education, and gatherings.</p><p>If you want your gift to support the building fund, mention that purpose when you write or give in person.</p>{a(mail('Building fund inquiry'),'Ask about the building fund','text-link')}</div></section>'''
+give+=f'''<section class="wrap split giving"><div><h2>Make a gift</h2><p>Your gifts support worship, church school, and the search for a permanent home.</p><p>{detail} Cash and checks are welcome at parish gatherings. You can also mail a check payable to the Armenian Church of Columbus to the {a('/contact/#mailing-address','parish mailing address','text-link')}.</p><p>Donations to the Armenian Church of Columbus are tax-deductible to the extent permitted by law.</p>{checkout}<p class="note">Trouble opening the form or managing a monthly gift? {a(mail('Parish giving question'),'Email the parish council','text-link')}.</p></div><div class="paper"><h2>A permanent church home</h2><p>Our community currently gathers at St. James in Clintonville. The parish continues to seek a permanent home for worship, education, and gatherings.</p><p>If you want your gift to support the building fund, mention that purpose when you write or give in person.</p>{a(mail('Building fund inquiry'),'Ask about the building fund','text-link')}</div></section>'''
 page('give','Give','Support the Armenian Church of Columbus, ask about a recurring gift, or contribute to the search for a permanent church home.','give',give)
 
 privacy = intro('About this website', 'Privacy, photo permissions &amp; terms of use',
@@ -396,9 +410,15 @@ for event in EVENTS:
         dates=['DTSTART:'+start.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')]
     else:
         dates=['DTSTART;VALUE=DATE:'+day.strftime('%Y%m%d'),'DTEND;VALUE=DATE:'+(day+timedelta(days=1)).strftime('%Y%m%d')]
-    fields=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Armenian Church of Columbus//Gatherings//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+event.get('calendar_uid',event['id'])+'@columbus.am','SEQUENCE:'+str(event.get('sequence',0)),'DTSTAMP:'+event['updated_utc'],*dates,'SUMMARY:'+ical_escape(event['title']+' — Armenian Church of Columbus'),'DESCRIPTION:'+ical_escape(event['description']),'URL:'+event['source'],'TRANSP:TRANSPARENT']
+    description = event['description']
+    if not event.get('time'):
+        description = 'Time to be confirmed. ' + description
+    fields=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Armenian Church of Columbus//Gatherings//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+event.get('calendar_uid',event['id'])+'@columbus.am','SEQUENCE:'+str(event.get('sequence',0)),'DTSTAMP:'+event['updated_utc'],*dates,'SUMMARY:'+ical_escape(event['title']+' — Armenian Church of Columbus'),'DESCRIPTION:'+ical_escape(description),'URL:'+event['source'],'TRANSP:TRANSPARENT']
     if event.get('venue'):
-        fields.append('LOCATION:'+ical_escape(event['venue']))
+        venue = event['venue']
+        if venue == WORSHIP['name']:
+            venue = f"{venue}, {ADDRESS['streetAddress']}, {CITY_STATE_ZIP}"
+        fields.append('LOCATION:'+ical_escape(venue))
     fields+=['END:VEVENT','END:VCALENDAR']
     lines=[]
     for field in fields:

@@ -9,6 +9,16 @@
   "liturgy": "https://armenianchurch.us/liturgy/",
   "parish_archive": "https://stgregoryofnarek.org/category/columbus-mission-parish/",
   "directions": "https://www.google.com/maps/search/?api=1&query=St.+James+Episcopal+Church%2C+3400+Calumet+St%2C+Columbus%2C+OH+43214",
+  "worship_location": {
+    "name": "St. James Episcopal Church",
+    "address": {
+      "streetAddress": "3400 Calumet St",
+      "addressLocality": "Columbus",
+      "addressRegion": "OH",
+      "postalCode": "43214",
+      "addressCountry": "US"
+    }
+  },
   "events": [
     {
       "id": "december-badarak-2026",
@@ -18,10 +28,10 @@
       "venue": "St. James Episcopal Church",
       "description": "Join us for Divine Liturgy, holiday fellowship and a visit from Santa. Please bring a small toy labeled with your child’s name so Santa can give it to them.",
       "source": "https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-the-new-primate-17665744",
-      "updated_utc": "20261210T144515Z",
+      "updated_utc": "20261212T031612Z",
       "source_label": "Parish announcement",
       "calendar_uid": "santa-december-2026",
-      "sequence": 2
+      "sequence": 3
     },
     {
       "id": "armenian-christmas-2027",
@@ -31,8 +41,9 @@
       "venue": "St. James Episcopal Church",
       "description": "Celebrate the birth and baptism of Jesus Christ with our parish.",
       "source": "https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-the-new-primate-17665744",
-      "updated_utc": "20261210T144515Z",
-      "source_label": "Parish announcement"
+      "updated_utc": "20261212T031612Z",
+      "source_label": "Parish announcement",
+      "sequence": 1
     },
     {
       "id": "lent-2027",
@@ -42,8 +53,9 @@
       "venue": "St. James Episcopal Church",
       "description": "Gather with us for prayer during Great Lent.",
       "source": "https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-the-new-primate-17665744",
-      "updated_utc": "20261210T144515Z",
-      "source_label": "Parish announcement"
+      "updated_utc": "20261212T031612Z",
+      "source_label": "Parish announcement",
+      "sequence": 1
     },
     {
       "id": "palm-sunday-2027",
@@ -53,8 +65,9 @@
       "venue": "St. James Episcopal Church",
       "description": "Join us as we remember Christ’s entry into Jerusalem.",
       "source": "https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-the-new-primate-17665744",
-      "updated_utc": "20261210T144515Z",
-      "source_label": "Parish announcement"
+      "updated_utc": "20261212T031612Z",
+      "source_label": "Parish announcement",
+      "sequence": 1
     },
     {
       "id": "easter-2027",
@@ -64,8 +77,9 @@
       "venue": "St. James Episcopal Church",
       "description": "Celebrate the Resurrection of Christ with our Columbus parish.",
       "source": "https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-the-new-primate-17665744",
-      "updated_utc": "20261210T144515Z",
-      "source_label": "Parish announcement"
+      "updated_utc": "20261212T031612Z",
+      "source_label": "Parish announcement",
+      "sequence": 1
     },
     {
       "id": "mothers-day-2027",
@@ -75,8 +89,9 @@
       "venue": "St. James Episcopal Church",
       "description": "Join us in giving thanks for our mothers and remembering those who have passed away.",
       "source": "https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-the-new-primate-17665744",
-      "updated_utc": "20261210T144515Z",
-      "source_label": "Parish announcement"
+      "updated_utc": "20261212T031612Z",
+      "source_label": "Parish announcement",
+      "sequence": 1
     }
   ],
   "stories": [

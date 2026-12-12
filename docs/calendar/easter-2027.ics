@@ -4,15 +4,17 @@ PRODID:-//Armenian Church of Columbus//Gatherings//EN
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:easter-2027@columbus.am
-SEQUENCE:0
-DTSTAMP:20261210T144515Z
+SEQUENCE:1
+DTSTAMP:20261212T031612Z
 DTSTART;VALUE=DATE:20270410
 DTEND;VALUE=DATE:20270411
 SUMMARY:Easter Celebration — Armenian Church of Columbus
-DESCRIPTION:Celebrate the Resurrection of Christ with our Columbus parish.
+DESCRIPTION:Time to be confirmed. Celebrate the Resurrection of Christ wit
+ h our Columbus parish.
 URL:https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-th
  e-new-primate-17665744
 TRANSP:TRANSPARENT
-LOCATION:St. James Episcopal Church
+LOCATION:St. James Episcopal Church\, 3400 Calumet St\, Columbus\, OH 4321
+ 4
 END:VEVENT
 END:VCALENDAR
