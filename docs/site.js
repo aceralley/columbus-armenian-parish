@@ -34,15 +34,21 @@ function refreshGatherings() {
   const today = [value('year'), value('month'), value('day')].join('-');
   document.querySelectorAll('.eventband').forEach((band) => {
     let shown = false;
+    const arrival = band.querySelector(".arrival");
     band.querySelectorAll('[data-gathering]').forEach((item) => {
       const past = item.dataset.gathering < today;
       item.hidden = past || (shown && item.classList.contains('compact'));
-      if (!item.hidden) shown = true;
+      if (!item.hidden) {
+        if (!shown && arrival && item.nextElementSibling !== arrival) item.after(arrival);
+        shown = true;
+      }
     });
     band.querySelector('.event-fallback').hidden = shown;
   });
 }
 refreshGatherings();
+// Keep an open tab in sync across midnight in Columbus.
+setInterval(() => { if (!document.hidden) refreshGatherings(); }, 60000);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) refreshGatherings();
 });

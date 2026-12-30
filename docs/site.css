@@ -256,3 +256,35 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   .compact .event-more { grid-column: 1 / -1; justify-self: stretch; }
   .compact .event-more .btn { width: 100%; }
 }
+
+/* Visitor directions and newsletter issues */
+.arrival {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) minmax(16rem, 1.25fr) auto;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem clamp(1.25rem, 3vw, 2.75rem);
+  background: var(--paper);
+  border-left: 3px solid var(--brick);
+  margin-bottom: 2rem;
+}
+.arrival h3 { font-size: clamp(1.6rem, 2.2vw, 2rem); }
+.arrival address { margin-top: .45rem; font-style: normal; color: var(--muted); line-height: 1.5; }
+.arrival p { font-size: 1rem; }
+.arrival-contact, .issue-link { text-decoration: underline; text-underline-offset: .22em; }
+.arrival-contact { color: var(--brick); }
+.issues { display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; margin-top: .7rem; }
+.issue-link { color: #f6d4a6; font-size: 1rem; padding-block: .25rem; }
+.issue-link:hover { color: white; }
+.mail-inner > .actions { flex-shrink: 0; }
+@media (max-width: 1050px) {
+  .mail-inner > .actions { flex-shrink: 1; }
+  .arrival { grid-template-columns: 1fr auto; gap: .8rem 1rem; }
+  .arrival > div:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 630px) {
+  .arrival { grid-template-columns: 1fr; gap: .9rem; padding: 1.1rem; margin-bottom: 1.5rem; }
+  .arrival .btn { grid-row: 2; justify-self: start; }
+  .arrival > div:nth-child(2) { grid-row: 3; }
+  .issues { flex-direction: column; align-items: start; }
+}

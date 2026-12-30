@@ -1,0 +1,44 @@
+name: Parish calendar and public newsletter
+on:
+  schedule:
+    - cron: '27 5,17 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/parish-refresh.yml', 'refresh.py']
+concurrency:
+  group: parish-refresh
+  cancel-in-progress: false
+permissions:
+  contents: write
+  pages: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Rebuild from approved dates and public RSS
+        run: |
+          result=0
+          python3 refresh.py || result=$?
+          if [ "$result" = 2 ]; then
+            echo "::warning::Mailchimp unavailable, retaining the last verified public issue."
+          elif [ "$result" != 0 ]; then
+            exit "$result"
+          fi
+      - name: Publish only changed pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- content/newsletter.json docs/index.html docs/*/index.html docs/journal/*/index.html docs/404.html
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh parish dates and latest public newsletter'
+          git push origin HEAD:main
+          # Bot pushes do not trigger the normal branch-based Pages deployment.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

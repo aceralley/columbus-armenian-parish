@@ -28,6 +28,11 @@ PAGE_URLS = []
 EVENTS = sorted(DATA['events'], key=lambda event: event['date'])
 STORIES = sorted(DATA['stories'], key=lambda story: story['date'], reverse=True)
 LOCAL = ZoneInfo('America/New_York')
+TODAY = datetime.now(LOCAL).date()
+ISSUE = json.loads((ROOT / 'content/newsletter.json').read_text())
+if not re.fullmatch(r'https://mailchi[.]mp/[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+', ISSUE['url']):
+    raise ValueError('Expected a public Mailchimp campaign link without tracking parameters.')
+ISSUE_DATE = datetime.fromisoformat(ISSUE['published']).astimezone(LOCAL).date()
 IMAGE_ALTS = {p['image'] + '.webp': p['alt'] for p in PHOTOS}
 for story in STORIES:
     IMAGE_ALTS[story['image']] = story['alt']
@@ -66,10 +71,17 @@ def actions(*items):
     return '<div class="actions">'+''.join(items)+'</div>'
 
 def newsletter():
-    return f'<aside class="mailband"><div class="wrap mail-inner"><div class="mail-copy"><span class="mail-icon">{icon("mail")}</span><div><h2>Parish newsletter</h2><p>Service dates, family gatherings, and news from Central Ohio.</p></div></div>{actions(a(DATA["subscribe"],"Subscribe by email","btn light"),a(DATA["facebook"],"Follow on Facebook","hero-link"))}</div></aside>'
+    latest = a(ISSUE['url'], 'Latest issue · ' + ISSUE_DATE.strftime('%B %-d, %Y'), 'issue-link')
+    archive = a(DATA['archive'], 'Past issues', 'issue-link')
+    return (f'<aside class="mailband" id="newsletter"><div class="wrap mail-inner">'
+            f'<div class="mail-copy"><span class="mail-icon">{icon("mail")}</span><div>'
+            '<h2>Parish newsletter</h2><p>Service dates, family gatherings, and news from Central Ohio.</p>'
+            f'<div class="issues">{latest}{archive}</div></div></div>'
+            + actions(a(DATA["subscribe"],"Subscribe by email","btn light"),a(DATA["facebook"],"Follow on Facebook","hero-link"))
+            + '</div></aside>')
 
 def footer():
-    return f'<footer><div class="wrap foot"><div>{brand()}<p>A mission parish of the Eastern Diocese<br>of the Armenian Church of America.</p></div><div><span class="foot-head">Community</span>{a("/visit/","Plan your visit")}{a("/visit/#gatherings","Parish calendar")}{a("/parish-life/","Parish life")}{a("/journal/","Parish journal")}{a("/photos/","Parish photo album")}{a("/history/","Community history")}</div><div><span class="foot-head">Connect</span>{a("/contact/","Contact the parish")}{a("/contact/#directory","Family directory updates")}{a(DATA["facebook"],"Facebook")}{a("/give/","Giving")}</div><div><span class="foot-head">Our church</span>{a(DATA["diocese"],"Eastern Diocese")}{a(DATA["diocesan_parishes"],"Diocesan parish directory")}{a(DATA["parish_archive"],"St. Gregory of Narek")}</div></div><div class="wrap foot-base"><span>© 2026 Armenian Church of Columbus</span>{a("/privacy/","Privacy, photo permissions &amp; terms","text-link")}</div></footer>'
+    return f'<footer><div class="wrap foot"><div>{brand()}<p>A mission parish of the Eastern Diocese<br>of the Armenian Church of America.</p></div><div><span class="foot-head">Community</span>{a("/visit/","Plan your visit")}{a("/visit/#gatherings","Parish calendar")}{a("/parish-life/","Parish life")}{a("/journal/","Parish journal")}{a("/photos/","Parish photo album")}{a("/history/","Community history")}</div><div><span class="foot-head">Connect</span>{a("/contact/","Contact the parish")}{a("/contact/#directory","Family directory updates")}{a(DATA["facebook"],"Facebook")}{a("/give/","Giving")}</div><div><span class="foot-head">Our church</span>{a(DATA["diocese"],"Eastern Diocese")}{a(DATA["diocesan_parishes"],"Diocesan parish directory")}{a(DATA["parish_archive"],"St. Gregory of Narek")}</div></div><div class="wrap foot-base"><span>© {TODAY.year} Armenian Church of Columbus</span>{a("/privacy/","Privacy, photo permissions &amp; terms","text-link")}</div></footer>'
 
 def portable_page_links(markup, path):
     """Make navigation work on a custom domain and below a Pages project path."""
@@ -93,7 +105,7 @@ def portable_page_links(markup, path):
 
 
 def page(path, title, description, active, body, home=False, share='worship-nave.webp', error_page=False):
-    headtitle = f'{PARISH} · Central Ohio' if home else f'{title} · {PARISH}'
+    headtitle = f'{PARISH} | Armenian Community of Central Ohio' if home else f'{title} · {PARISH}'
     meta = escape(description,quote=True)
     url = ORIGIN + ('/404.html' if error_page else '/' + (path.strip('/') + '/' if path else ''))
     discovery = '<meta name="robots" content="noindex,follow">'
@@ -183,18 +195,32 @@ def event_panel(event, detail):
     pending = (' and '.join(missing) + ' to be confirmed').capitalize() if missing else ''
     status = ' · '.join(part for part in (place, pending) if part)
     title, eid = escape(event['title']), escape(event['id'],quote=True)
-    details = (f'<p>{escape(event["description"])}</p>'+actions(a(f'/calendar/{eid}.ics','Save the date','text-link','calendar'),'' if event['source'] == DATA['directions'] else a(event['source'],event.get('source_label','Parish announcement'),'text-link'))) if detail else a('/visit/#gatherings','View all upcoming events','btn primary','calendar')
+    if detail:
+        save = a(f'/calendar/{eid}.ics','Save the date','text-link','calendar')
+        announcement = event.get('announcement')
+        more = a(announcement, 'Service details', 'text-link') if announcement else ''
+        details = f'<p>{escape(event["description"])}</p>' + actions(save, more)
+    else:
+        details = a('/visit/#gatherings','View the full service schedule','btn primary','calendar')
     layout = 'detail' if detail else 'compact'
     kicker = 'Upcoming gathering' if detail else 'Next gathering'
-    return f'<div class="event-inner {layout}" data-gathering="{when.isoformat()}"><div class="date-tile" aria-hidden="true"><span>{when.strftime("%b")}</span><strong>{when.day}</strong></div><div class="event-text"><p class="label">{kicker}</p><h2>{title}</h2><p class="event-meta"><time datetime="{when}">{display_date(event["date"],True)}</time><span>{escape(status)}</span></p></div><div class="event-more">{details}</div></div>'
+    return f'<div class="event-inner {layout}" id="{eid}" data-gathering="{when.isoformat()}"><div class="date-tile" aria-hidden="true"><span>{when.strftime("%b")}</span><strong>{when.day}</strong></div><div class="event-text"><p class="label">{kicker}</p><h2>{title}</h2><p class="event-meta"><time datetime="{when}">{display_date(event["date"],True)}</time><span>{escape(status)}</span></p></div><div class="event-more">{details}</div></div>'
 
 def calendar(detail=False):
     fallback = '<div class="empty-event"><div><p class="label">Upcoming gatherings</p><h2>Watch for the next parish date</h2><p>We share service dates and family events in the parish newsletter.</p></div>'+a(DATA['subscribe'],'Get parish dates','btn outline')+'</div>'
-    upcoming=[e for e in EVENTS if date.fromisoformat(e['date'])>=datetime.now(LOCAL).date()]
+    upcoming=[e for e in EVENTS if date.fromisoformat(e['date'])>=TODAY]
     heading = ('<div class="calendar-heading"><h2>Parish calendar</h2>'
                '<p>All times are local to Columbus, Ohio.</p></div>') if detail else ''
     items = upcoming
-    return '<section id="gatherings" class="eventband" aria-label="Upcoming gatherings" tabindex="-1"><div class="wrap">'+heading+''.join(event_panel(e,detail) for e in items)+f'<div class="event-fallback"{" hidden" if items else ""}>{fallback}</div></div></section>'
+    rows = [event_panel(e, detail) for e in items]
+    if detail:
+        location = (f'<div id="worship" class="arrival"><div><h3>{escape(WORSHIP["name"])}</h3>'
+                    f'<address>{ADDRESS_HTML}</address></div>'
+                    f'<div><p>Park in the lot behind the church.</p><p>For help finding a step-free entrance, '
+                    + a(mail('Accessible entrance at St. James'), 'contact the parish', 'arrival-contact')
+                    + ' before your visit.</p></div>' + a(DATA['directions'],'Get directions','btn primary','pin') + '</div>')
+        rows.insert(1,location)
+    return '<section id="gatherings" class="eventband" aria-label="Upcoming gatherings" tabindex="-1"><div class="wrap">'+heading+''.join(rows)+f'<div class="event-fallback"{" hidden" if items else ""}>{fallback}</div></div></section>'
 
 def credit_line(photo):
     if photo.get('courtesy'):
@@ -306,10 +332,10 @@ def article(s):
 hero=f'''<section class="hero"><div class="hero-photo"><img src="/assets/worship-nave.webp" width="867" height="684" fetchpriority="high" alt="Our congregation gathered for the Divine Liturgy at St. James in Clintonville."></div><div class="wrap"><div class="hero-copy"><p class="welcome"><span class="dash"></span><span lang="hy">Բարի գալուստ</span><span class="welcome-rule"></span>Welcome</p><h1>An Armenian home<br><em>in Central Ohio.</em></h1><p class="hero-summary">Everyone is welcome to worship with us. We gather at St. James Episcopal Church in Clintonville for Badarak, the Armenian Divine Liturgy.</p>{actions(a('/visit/','Plan your visit','btn light','pin'),a('/give/','Donate','btn light','heart'),a('/visit/#gatherings','Upcoming gatherings','hero-link'))}</div></div></section>'''
 home_journal='<section class="wrap home-journal"><div class="section-head"><div><p class="label"><span class="dash"></span>Stories &amp; photographs</p><h2>The parish journal</h2></div>'+a('/journal/','View all stories','text-link')+'</div><div class="cards">'+''.join(card(s) for s in STORIES[:3])+'</div></section>'
 home_life=f'''<section class="life-promo"><div class="wrap history-feature"><img class="memorial-portrait" src="/assets/khachkar-april-24-2025.webp" width="1152" height="1536" alt="Flowers at the foot of the carved Armenian cross-stone in the garden at St. James." loading="lazy"><div><p class="label"><span class="dash"></span>Our parish</p><h2>Roots in Central Ohio</h2><p>In the garden at St. James stands a <i>khachkar</i>, a carved cross-stone brought here from Armenia. It is one place where our community gathers to remember.</p>{actions(a('/history/','Explore our community’s history','text-link'),a('/photos/','Browse parish photos','text-link'))}</div></div></section>'''
-page('',PARISH,'Find the next Armenian parish gathering, plan a visit to St. James in Clintonville, and explore Armenian faith and community life in Central Ohio.','',hero+calendar()+home_journal+home_life,True)
+page('',PARISH,'Discover the Armenian Church of Columbus, Ohio. Join our community for Armenian Divine Liturgy, cultural events, church school and family gatherings in Central Ohio.','',hero+calendar()+home_journal+home_life,True)
 
 visit=intro('Worship &amp; gatherings','Plan your visit','We usually celebrate Badarak, the Armenian Divine Liturgy, one Saturday a month at St. James Episcopal Church in Clintonville. Everyone is welcome, whether you grew up in the Armenian Church or are visiting for the first time.')+calendar(True)
-visit+=f'''<section class="wrap split visit-place" id="worship"><div><p class="label"><span class="dash"></span>Where we worship</p><h2>{escape(WORSHIP['name'])}</h2><address>{ADDRESS_HTML}</address>{actions(a(DATA["directions"],"Get directions","btn primary","pin"))}<h3>Stay for dinner</h3><p>Join us for a potluck dinner after every Badarak. Bring a favorite dish if you’d like, or just come and eat with us. There’s plenty for everyone.</p></div><figure><img src="/assets/worship-nave.webp" width="867" height="684" alt="The aisle and altar inside St. James Episcopal Church."><figcaption>Inside St. James in Clintonville.</figcaption></figure></section>'''
+visit+=f'''<section class="wrap split visit-place"><div><p class="label"><span class="dash"></span>After worship</p><h2>Stay for dinner</h2><p>Join us for a potluck dinner after every Badarak. Bring a favorite dish if you’d like, or just come and eat with us. There’s plenty for everyone.</p></div><figure><img src="/assets/worship-nave.webp" width="867" height="684" alt="The aisle and altar inside St. James Episcopal Church."><figcaption>Inside St. James in Clintonville.</figcaption></figure></section>'''
 visit+='<section class="questions wrap"><h2>Before you come</h2>'+faq('What is Badarak?',f'<p>Badarak is our Divine Liturgy. The congregation gathers for Scripture, hymns, prayer, and Holy Communion. If the service is new to you, you can follow along at your own pace.</p>'+a(DATA['liturgy'],'A guide from the Eastern Diocese','text-link'))+faq('Can I bring my children?',f'<p>Yes. Children are welcome at worship. On church school days, Dr. Luiza Balabanyan teaches Armenian letters and Christian traditions downstairs at St. James.</p>')+faq('Whom can I ask about a baptism or another service?',f'<p>The Mission Parish Council can put you in touch with our visiting priest, Fr. Hratch Sargsyan.</p>'+a(mail('Pastoral or sacramental inquiry'),'Contact the parish','text-link'))+'</section>'
 page('visit','Visit & events','Upcoming events, directions to St. James Episcopal Church, and answers for first-time visitors and families.','visit',visit)
 
@@ -361,7 +387,7 @@ history += f'''<aside class="history-invitation"><h2>Add your memories</h2>
 page('history', 'Our parish history', 'The history of Armenians in Columbus and Central Ohio, from the first families and student gatherings to the Armenian Church of Columbus.', 'parish-life', history)
 
 contact=intro('Mission Parish Council','Contact the parish','Have a question about the parish or an idea for a gathering? We’d love to hear from you.')
-contact+=f'''<section class="wrap contact-grid"><div class="contact-main"><h2>Email the parish</h2><p>Email the Mission Parish Council about volunteering, church school, or arranging a baptism. For service dates and directions, see {a('/visit/','Visit &amp; events','text-link')}.</p>{a('mailto:'+DATA['email'],DATA['email'],'email-link')}<section id="mailing-address"><h2>Mailing address</h2><address>{escape(PARISH)}<br>c/o {escape(WORSHIP['name'])}<br>{ADDRESS_HTML}</address></section><section id="council"><h2>Mission Parish Council</h2><p>Fr. Hratch Sargsyan presides over the Mission Parish Council. The council helps organize worship, parish gatherings, and the search for a permanent church home.</p><ul><li><strong>President</strong> · Harut Koulian</li><li><strong>Secretary</strong> · Vahagn Zakaryan</li><li>Tigran Safaryan</li><li>Marat Babahanyan</li><li>Samvel Nersisyan</li><li>Dr. Luiza Balabanyan</li><li>Adam Bdoyan</li><li>Arpi Roach</li></ul></section><h2 id="newsletter">Parish newsletter</h2><p>Our newsletter shares service dates and invitations. Follow our Facebook page for updates and photographs between gatherings.</p>{actions(a(DATA['subscribe'],'Subscribe by email','btn primary','mail'),a(DATA['facebook'],'Find us on Facebook','text-link'))}{a(DATA['archive'],'Read past newsletters','text-link past-issue')}</div><aside class="paper" id="directory"><p class="label">Community records</p><h2>Family directory</h2><p>If you’d like your household included in the parish directory, you can send us your details. The parish and diocese keep these records for their own use.</p>{a(DATA['registry'],'Add your household','btn outline')}<p>To correct an existing entry or ask about a printed copy, write to the council.</p>{a(mail('Family directory correction or inquiry'),'Contact the directory editor','text-link')}</aside></section>'''
+contact+=f'''<section class="wrap contact-grid"><div class="contact-main"><h2>Email the parish</h2><p>Email the Mission Parish Council about volunteering, church school, or arranging a baptism. For service dates and directions, see {a('/visit/','Visit &amp; events','text-link')}.</p>{a('mailto:'+DATA['email'],DATA['email'],'email-link')}<section id="mailing-address"><h2>Mailing address</h2><address>{escape(PARISH)}<br>c/o {escape(WORSHIP['name'])}<br>{ADDRESS_HTML}</address></section><section id="council"><h2>Mission Parish Council</h2><p>Fr. Hratch Sargsyan presides over the Mission Parish Council. The council helps organize worship, parish gatherings, and the search for a permanent church home.</p><ul><li><strong>President</strong> · Harut Koulian</li><li><strong>Secretary</strong> · Vahagn Zakaryan</li><li>Tigran Safaryan</li><li>Marat Babahanyan</li><li>Samvel Nersisyan</li><li>Dr. Luiza Balabanyan</li><li>Adam Bdoyan</li><li>Arpi Roach</li></ul></section></div><aside class="paper" id="directory"><p class="label">Community records</p><h2>Family directory</h2><p>The parish and diocese keep household information for their records. We include your household’s names and contact information in the printed directory only with your permission. We share copies with participating families.</p>{a(DATA['registry'],'Add or update your household','btn outline')}<p>To correct an existing entry or ask about a printed copy, write to the council.</p>{a(mail('Family directory correction or inquiry'),'Contact the directory editor','text-link')}</aside></section>'''
 page('contact','Contact','Reach the Mission Parish Council, subscribe to announcements, volunteer, or send a private directory update.','contact',contact)
 
 give=intro('Support the parish','Give to the parish','Give online or bring your gift to a parish gathering.')
@@ -386,7 +412,7 @@ privacy += f'''<section class="wrap reading-sec policy">
 <p>If you contribute a photograph, please identify the photographer and tell us what the parish has permission to publish. For new submissions featuring an identifiable child, please confirm permission from the child’s parent or guardian before sending the photograph for publication.</p>
 <h2>Information you share with the parish</h2>
 <p>When you email us, the council uses your contact information and message to respond to your request. Parish newsletter subscriptions are managed through Mailchimp, which processes subscriber information to send parish announcements and manage subscriptions. You can unsubscribe using the link in a newsletter. Subscriber details are not published on this website.</p>
-<p>The household registry uses a separate Google Form for parish and diocesan records. Household addresses and telephone numbers from that directory are kept off this website. A parent or guardian may send updates for their household. To request a correction or removal of information you supplied, email {a(mail('Parish privacy request'), escape(DATA['email']))} and identify the record concerned.</p>
+<p>The household registry uses a separate Google Form for parish and diocesan records. Only with your permission do we include your household’s names and contact information in the printed directory shared with participating families. We keep household addresses and telephone numbers off this website. A parent or guardian may send updates for their household. To request a correction or removal of information you supplied, email {a(mail('Parish privacy request'), escape(DATA['email']))} and identify the record concerned.</p>
 <h2>Donations and external services</h2>
 <p>Online gifts open on Donately, and Donately and Stripe handle payment details. Please enter card information only on the donation form. The website host and outside services may process technical information such as an IP address when you visit. When you follow a link to a newsletter, form, social network, or external album, that provider’s own privacy policy and terms apply.</p>
 <h2>Website information and limits of liability</h2>
@@ -408,12 +434,17 @@ for event in EVENTS:
     if event.get('time'):
         start=datetime.fromisoformat(event['date']+'T'+event['time']).replace(tzinfo=LOCAL)
         dates=['DTSTART:'+start.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')]
+        if event.get('end_time'):
+            end=datetime.fromisoformat(event['date']+'T'+event['end_time']).replace(tzinfo=LOCAL)
+            if end<=start:
+                raise ValueError('Service end must follow its start.')
+            dates.append('DTEND:'+end.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ'))
     else:
         dates=['DTSTART;VALUE=DATE:'+day.strftime('%Y%m%d'),'DTEND;VALUE=DATE:'+(day+timedelta(days=1)).strftime('%Y%m%d')]
     description = event['description']
     if not event.get('time'):
         description = 'Time to be confirmed. ' + description
-    fields=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Armenian Church of Columbus//Gatherings//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+event.get('calendar_uid',event['id'])+'@columbus.am','SEQUENCE:'+str(event.get('sequence',0)),'DTSTAMP:'+event['updated_utc'],*dates,'SUMMARY:'+ical_escape(event['title']+' — Armenian Church of Columbus'),'DESCRIPTION:'+ical_escape(description),'URL:'+event['source'],'TRANSP:TRANSPARENT']
+    fields=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Armenian Church of Columbus//Gatherings//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+event.get('calendar_uid',event['id'])+'@columbus.am','SEQUENCE:'+str(event.get('sequence',0)),'DTSTAMP:'+event['updated_utc'],*dates,'SUMMARY:'+ical_escape(event['title']+' — Armenian Church of Columbus'),'DESCRIPTION:'+ical_escape(description),'URL:'+(event.get('announcement') or event['source']),'TRANSP:OPAQUE' if event.get('end_time') and event.get('time') else 'TRANSP:TRANSPARENT']
     if event.get('venue'):
         venue = event['venue']
         if venue == WORSHIP['name']:

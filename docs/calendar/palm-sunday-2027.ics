@@ -4,13 +4,12 @@ PRODID:-//Armenian Church of Columbus//Gatherings//EN
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:palm-sunday-2027@columbus.am
-SEQUENCE:2
-DTSTAMP:20261212T040557Z
+SEQUENCE:3
+DTSTAMP:20261230T201900Z
 DTSTART:20270320T193000Z
 SUMMARY:Palm Sunday Service — Armenian Church of Columbus
 DESCRIPTION:Join us as we remember Christ’s entry into Jerusalem.
-URL:https://mailchi.mp/3954897c2e7b/armenian-christmas-celebration-with-th
- e-new-primate-17665744
+URL:https://columbus.am/visit/#palm-sunday-2027
 TRANSP:TRANSPARENT
 LOCATION:St. James Episcopal Church\, 3400 Calumet St\, Columbus\, OH 4321
  4
