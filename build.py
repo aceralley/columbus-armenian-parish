@@ -329,8 +329,8 @@ for story in STORIES:
 history_sections = json.loads((ROOT / 'content/history.json').read_text())
 history = intro(
     'Armenian Church of Columbus', 'Our parish history',
-    'Long before Columbus had an Armenian parish, families found one another through a rug shop, '
-    'a telephone book, and invitations to summer picnics. Those friendships helped bring Armenian worship to Central Ohio.'
+    'Long before the parish formed, Armenian families in Columbus made a living mending and selling rugs. '
+    'Later, newcomers met over coffee in Clintonville or at summer picnics. Sometimes the first contact was a phone call from a stranger.'
 )
 history_contents = ''.join(
     f'<li>{a("#" + section["id"], escape(section.get("nav", section["title"])))}</li>'
